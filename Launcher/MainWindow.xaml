@@ -2,7 +2,13 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:local="using:Launcher" Title="AEHD Launcher">
- <Grid x:Name="Root" Background="{ThemeResource LayerFillColorAltBrush}" Padding="26,20" RowSpacing="12">
+ <Window.SystemBackdrop>
+  <MicaBackdrop/>
+ </Window.SystemBackdrop>
+ <Grid x:Name="Root">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+  <TitleBar x:Name="WindowCaption" Title="AEHD Launcher" Background="Transparent"/>
+  <Grid Grid.Row="1" Padding="26,12,26,20" RowSpacing="12">
   <Grid.RowDefinitions>
    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
    <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
@@ -141,5 +147,6 @@
    <TextBlock VerticalAlignment="Center" x:Name="SdkPath" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" TextTrimming="CharacterEllipsis"/>
    </StackPanel>
   </StackPanel>
+  </Grid>
  </Grid>
 </Window>

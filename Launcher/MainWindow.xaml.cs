@@ -25,6 +25,24 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(WindowCaption);
+        if (Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported())
+        {
+            var bar = AppWindow.TitleBar;
+            bar.ButtonBackgroundColor = bar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+            void ApplyCaptionTheme()
+            {
+                bool dark = Root.ActualTheme == ElementTheme.Dark;
+                bar.ButtonForegroundColor = dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
+                bar.ButtonInactiveForegroundColor = dark ? Microsoft.UI.Colors.LightGray : Microsoft.UI.Colors.DimGray;
+                bar.ButtonHoverForegroundColor = bar.ButtonPressedForegroundColor = bar.ButtonForegroundColor;
+                bar.ButtonHoverBackgroundColor = dark ? Windows.UI.Color.FromArgb(24,255,255,255) : Windows.UI.Color.FromArgb(16,0,0,0);
+                bar.ButtonPressedBackgroundColor = dark ? Windows.UI.Color.FromArgb(36,255,255,255) : Windows.UI.Color.FromArgb(28,0,0,0);
+            }
+            Root.ActualThemeChanged += (_, _) => ApplyCaptionTheme();
+            Root.Loaded += (_, _) => ApplyCaptionTheme();
+        }
         AppWindow.Resize(new SizeInt32(980, 800));
         SdkPath.Text = $"SDK   {sdk.Root}";
         ToolTipService.SetToolTip(Engine, sdk.Emulator);
