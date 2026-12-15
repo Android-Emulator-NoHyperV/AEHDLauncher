@@ -21,7 +21,7 @@ dotnet publish Launcher -c Release --no-self-contained -o .\app
 
 ## Emulators
 
-Open **Emulator versions** to search the [Google archive](https://developer.android.com/studio/emulator_archive)
+Open **Downloads** to search the [Google archive](https://developer.android.com/studio/emulator_archive)
 by version, channel, architecture or build number. The [bundled Windows catalog](Launcher/Emulators.csv)
 contains 235 distinct ZIPs with SHA-256 checksums. Refresh retrieves current
 entries. Classic [SDK Tools 25.2.5](https://dl.google.com/android/repository/tools_r25.2.5-windows.zip)
@@ -35,10 +35,34 @@ Modern and classic folders are remembered separately in runtime. **Use saved
 emulator** switches back to the local emulator folder. AEHD_EMULATOR overrides
 the modern executable at startup.
 
+## Library management
+
+**Android SDK...** selects a trusted SDK containing platform-tools and
+cmdline-tools/latest. The launcher remembers this in runtime/sdk.txt.
+Switching folders changes how relative image paths resolve. It leaves
+Android Studio settings and SDK files unchanged.
+
+**System images** combines SDK and classic images. Use the architecture
+dropdown alongside the image type, installed-only and text filters.
+Select all applies to the filtered results. **Actions** offers bulk
+downloads, updates, start/stop, backups, moves and removals according to
+the selected items. The three-dot menu includes device settings, duplicate
+profile, cold boot, wipe, storage details and online snapshot commands.
+Refresh to update online status. Unregister keeps the original folder.
+
+Stop devices before storage changes. Backups are unencrypted .aehd.zip files.
+Back up images separately. Restore trusted image backups first, then restore
+devices and engines into a folder of your choice. Name collisions receive
+a new ID. Images restore to the library and never overwrite existing packages.
+Moves verify copied files with SHA-256. Moved engines and images use Windows
+junctions. Use **Return to original location** before uninstalling them.
+SDK Manager removes packages from the shared SDK. Only registered devices
+are checked for dependencies.
+
 ## Devices
 
 - In **System images**, choose Google Play (GMS), Google APIs or pure AOSP.
-  SDK Manager installs these images under ANDROID_HOME. Review outstanding
+  SDK Manager installs these images under the selected Android SDK. Review outstanding
   SDK licenses in Android Studio before downloading.
 - **Create device** lets you select a parent for the new .avd folder.
   **Import .avd** registers an existing device in place. Select the folder
@@ -51,8 +75,8 @@ the modern executable at startup.
 
 ## Classic ADT
 
-Install the classic tools on the **Classic ADT** page or import an existing
-tools directory. Choose a sample or supply a folder containing kernel-qemu,
+Install the classic tools under **Emulators** or import an existing
+tools directory. Under **System images**, choose a sample or supply a folder containing kernel-qemu,
 system.img, ramdisk.img and userdata.img. Choose the matching API and CPU.
 The samples come from Google's SDK repositories. Downloaded binaries, guest
 images and user data are excluded from Git.

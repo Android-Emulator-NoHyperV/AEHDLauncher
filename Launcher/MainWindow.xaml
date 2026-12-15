@@ -2,7 +2,7 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:local="using:Launcher" Title="AEHD Launcher">
- <Grid x:Name="Root" Background="{ThemeResource LayerFillColorAltBrush}" Padding="32,24" RowSpacing="16">
+ <Grid x:Name="Root" Background="{ThemeResource LayerFillColorAltBrush}" Padding="26,20" RowSpacing="12">
   <Grid.RowDefinitions>
    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
    <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
@@ -24,26 +24,46 @@
    <StackPanel Orientation="Horizontal" Spacing="8">
     <ToggleButton x:Name="Devices" Content="Virtual devices" Click="Devices_Click" IsChecked="True"/>
     <ToggleButton x:Name="Images" Content="System images" Click="Images_Click"/>
-    <ToggleButton x:Name="Versions" Content="Emulator versions" Click="Versions_Click"/>
-    <ToggleButton x:Name="Classic" Content="Classic ADT" Click="Classic_Click"/>
+    <ToggleButton x:Name="InstalledEngines" Content="Emulators" Click="Installed_Click"/>
+    <ToggleButton x:Name="Versions" Content="Downloads" Click="Versions_Click"/>
    </StackPanel>
-   <ComboBox x:Name="Filter" HorizontalAlignment="Right" Width="184" SelectedIndex="0" Visibility="Collapsed"
+   <StackPanel x:Name="ImageFilters" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8" Visibility="Collapsed">
+   <ComboBox x:Name="Architecture" Width="177" SelectedIndex="0" SelectionChanged="Filter_Changed" AutomationProperties.Name="Architecture">
+    <ComboBoxItem Content="All architectures"/>
+    <ComboBoxItem Content="x86_64" Tag="x86_64"/><ComboBoxItem Content="x86" Tag="x86"/>
+    <ComboBoxItem Content="ARM64" Tag="arm64-v8a"/><ComboBoxItem Content="ARMv7" Tag="armeabi-v7a"/>
+    <ComboBoxItem Content="ARMv5 / armeabi" Tag="armeabi"/><ComboBoxItem Content="MIPS" Tag="mips"/>
+   </ComboBox>
+   <ComboBox x:Name="Filter" Width="172" SelectedIndex="0"
              SelectionChanged="Filter_Changed" AutomationProperties.Name="Image type">
     <ComboBoxItem Content="All images"/><ComboBoxItem Content="Google Play (GMS)"/>
     <ComboBoxItem Content="Pure AOSP"/><ComboBoxItem Content="Google APIs"/>
+    <ComboBoxItem Content="Classic ADT"/>
    </ComboBox>
+   </StackPanel>
   </Grid>
-  <Grid Grid.Row="2">
+  <Grid Grid.Row="2" RowSpacing="10">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <TextBlock x:Name="Heading" Style="{ThemeResource SubtitleTextBlockStyle}" VerticalAlignment="Center"/>
-   <TextBox x:Name="Search" PlaceholderText="Version, channel or build" Width="225" Visibility="Collapsed"
-            HorizontalAlignment="Right" TextChanged="Search_Changed" AutomationProperties.Name="Search emulator builds"/>
+   <Grid x:Name="Toolbar" Grid.Row="1" ColumnSpacing="10">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+     <Button Content="Select all / none" Click="SelectAll_Click"/>
+     <Button x:Name="Bulk" Content="Actions (0)" IsEnabled="False" Click="Bulk_Click"/>
+     <Button Content="Restore..." Click="Restore_Click"/>
+    </StackPanel>
+    <TextBox x:Name="Search" PlaceholderText="Search architecture, name, API or version" TextChanged="Search_Changed"
+             AutomationProperties.Name="Search by architecture or name"/>
+    <CheckBox x:Name="InstalledOnly" Grid.Column="1" Content="Installed only" Visibility="Collapsed" Click="InstalledOnly_Click"/>
+   </Grid>
+   <Button x:Name="ImportImage" Content="Import image folder..." HorizontalAlignment="Right" Visibility="Collapsed" Click="ImportImage_Click"/>
    <StackPanel x:Name="DeviceActions" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
     <CheckBox x:Name="Software" Content="Software only" ToolTipService.ToolTip="Force software CPU and graphics for this launch"/>
     <Button Content="Import .avd" Click="Import_Click"/>
     <Button x:Name="NewDevice" HorizontalAlignment="Right" Style="{ThemeResource AccentButtonStyle}" Click="Images_Click" Content="+  New device"/>
    </StackPanel>
   </Grid>
-  <ListView x:Name="Builds" Grid.Row="3" Visibility="Collapsed" SelectionMode="None"
+  <ListView x:Name="Builds" Grid.Row="3" Visibility="Collapsed" SelectionMode="Multiple" SelectionChanged="Builds_Changed"
             HorizontalContentAlignment="Stretch">
    <ListView.ItemTemplate>
     <DataTemplate x:DataType="local:EmulatorBuild">
@@ -73,7 +93,10 @@
     <Button x:Name="ResetEngine" Click="ResetEngine_Click" Content="Use saved emulator"/>
     <TextBlock x:Name="EnginePath" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
    </StackPanel>
-   <TextBlock x:Name="SdkPath" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" TextTrimming="CharacterEllipsis"/>
+   <StackPanel Orientation="Horizontal" Spacing="12">
+   <Button x:Name="SdkSettings" Content="Android SDK..." Click="SdkSettings_Click"/>
+   <TextBlock VerticalAlignment="Center" x:Name="SdkPath" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" TextTrimming="CharacterEllipsis"/>
+   </StackPanel>
   </StackPanel>
  </Grid>
 </Window>

@@ -73,7 +73,7 @@ internal sealed partial class AndroidSdk
         if (useClassic)
         {
             exe = classic;
-            args += " -gpu off -memory 512";
+            args += " -gpu off";
             if (arch == "x86") args += " -accel off";
             if (arch == "arm")
             {

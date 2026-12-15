@@ -16,7 +16,7 @@ internal record SystemImage(string Api, string Tag, string Abi, bool Installed)
 internal sealed partial class AndroidSdk
 {
     private static string Local => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-    public string Root { get; } = Environment.GetEnvironmentVariable("ANDROID_HOME")
+    public string Root { get; private set; } = Environment.GetEnvironmentVariable("ANDROID_HOME")
         ?? Environment.GetEnvironmentVariable("ANDROID_SDK_ROOT") ?? Path.Combine(Local, "Android", "Sdk");
     public string Emulator { get; private set; }
     public string Home { get; }
@@ -31,9 +31,23 @@ internal sealed partial class AndroidSdk
         while (dir.Parent != null && dir.Name != "app" && !File.Exists(Path.Combine(dir.FullName, "Launcher.csproj")))
             dir = dir.Parent;
         Home = dir.Parent?.FullName ?? AppContext.BaseDirectory;
+        Root = Preference("sdk",Root);
         var saved = Path.Combine(Preference("modern", Path.Combine(Home,"emulator")), "emulator.exe");
         Emulator = Environment.GetEnvironmentVariable("AEHD_EMULATOR") ??
             (File.Exists(saved) ? saved : Path.Combine(Root, "emulator", "emulator.exe"));
+    }
+
+    public void SetRoot(string directory)
+    {
+        var path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
+        if (!File.Exists(Path.Combine(path,"platform-tools","adb.exe")) ||
+            !File.Exists(Path.Combine(path,"cmdline-tools","latest","bin","sdkmanager.bat")) ||
+            !File.Exists(Path.Combine(path,"cmdline-tools","latest","bin","avdmanager.bat")))
+            throw new IOException("Select an SDK containing platform-tools and Command-line Tools (latest).");
+        var followSdk = Same(Emulator,Path.Combine(Root,"emulator","emulator.exe"));
+        File.WriteAllText(Path.Combine(Runtime,"sdk.txt"),path);
+        Root = path;
+        if (followSdk) Emulator = Path.Combine(path,"emulator","emulator.exe");
     }
 
     public IEnumerable<SystemImage> Catalog(string listing)
@@ -148,12 +162,18 @@ internal sealed partial class AndroidSdk
             throw new IOException($"AEHD 2.2 unavailable. {output.Trim()}");
     }
 
-    public async Task Launch(string name, bool software, CancellationToken token)
+    public async Task Launch(string name, bool software, CancellationToken token, bool cold = false, bool wipe = false)
     {
         var guest = Describe(name);
         software |= guest.Software;
         if (!software) await Check(token);
         var start = software ? SoftwareCommand(name, guest) : Command(Emulator, $"-avd {name} -feature -WindowsHypervisorPlatform -accel on");
+        if (cold || wipe)
+        {
+            var split = start.Arguments.IndexOf(" -qemu ",StringComparison.Ordinal);
+            var options = (wipe ? " -wipe-data" : "") + (software ? "" : " -no-snapshot-load");
+            start.Arguments = start.Arguments.Insert(split < 0 ? start.Arguments.Length : split,options);
+        }
         using var process = Process.Start(start) ?? throw new IOException("Could not start the emulator.");
         await Task.Delay(1800);
         if (process.HasExited && process.ExitCode != 0)

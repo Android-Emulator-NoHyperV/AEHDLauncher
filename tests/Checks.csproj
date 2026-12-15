@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Launcher/AndroidSdk.cs;../Launcher/AvdFolders.cs;../Launcher/GuestEngines.cs;../Launcher/EngineLibrary.cs;../Launcher/EmulatorArchive.cs" />
+    <Compile Include="../Launcher/AndroidSdk.cs;../Launcher/AvdFolders.cs;../Launcher/GuestEngines.cs;../Launcher/EngineLibrary.cs;../Launcher/Management.cs;../Launcher/DeviceManagement.cs;../Launcher/Storage.cs;../Launcher/EmulatorArchive.cs" />
     <Content Include="../Launcher/Emulators.csv" Link="Emulators.csv" CopyToOutputDirectory="Always" />
   </ItemGroup>
 </Project>

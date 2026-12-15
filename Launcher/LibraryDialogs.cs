@@ -62,24 +62,31 @@ public sealed partial class MainWindow
         catch (Exception ex) { Status.Text = ex.Message; }
     }
 
-    private async void Classic_Click(object sender, RoutedEventArgs args) => await LoadClassic();
-
-    private Task LoadClassic() => Busy("Loading historical images...", _ =>
+    private async void SdkSettings_Click(object sender,RoutedEventArgs args)
     {
-        Switch(false,classic:true);
-        Heading.Text = "Classic Android devices";
-        var available = File.Exists(Path.Combine(sdk.Classic,"emulator-arm.exe"));
-        Card("\uE950","SDK Tools 25.2.5",available ? sdk.Classic : "Classic ARM, MIPS and x86 engines",
-            available ? "Change folder" : "Download...", async () => {
-                if (!available) await GetEngine(AndroidSdk.ClassicTools);
-                else ImportEngine_Click(this,new RoutedEventArgs());
-            });
-        Card("\uE8B7","Use an ADT image folder","ARMv5, ARMv6 (experimental), ARMv7, MIPS or x86",
-            "Choose folder", () => LegacyForm(null));
-        foreach (var item in AndroidSdk.Samples)
+        try
         {
-            bool installed = File.Exists(Path.Combine(sdk.SampleFolder(item),"system.img"));
-            Card(installed ? "\uE73E" : "\uE896",item.Label,$"API {item.Api} · {item.Abi} · Software CPU",
+            var folder = new TextBox { Header="Android SDK directory", Text=sdk.Root };
+            var form = new StackPanel { Spacing=12, Children = { folder, Browse(folder),
+                new TextBlock { Text="Choose a trusted SDK. The launcher runs its tools and resolves relative system image paths from this directory. Existing files stay in place.",TextWrapping=TextWrapping.Wrap } } };
+            if (!await Ask("Android SDK",form,"Use SDK")) return;
+            sdk.SetRoot(folder.Text.Trim());
+            SdkPath.Text = $"SDK   {sdk.Root}";
+            listing = "";
+            online.Clear();
+            if (showImages) await LoadImages(true);
+            else if (InstalledEngines.IsChecked == true) await LoadInstalled();
+            else await LoadDevices();
+        }
+        catch (Exception ex) { Status.Text = ex.Message; }
+    }
+
+    private async void ImportImage_Click(object sender,RoutedEventArgs args) => await LegacyForm(null);
+    private bool SampleInstalled(AndroidSdk.Legacy item) => File.Exists(Path.Combine(sdk.SampleFolder(item),"system.img"));
+
+    private void SampleCard(AndroidSdk.Legacy item,bool installed)
+    {
+            Card(installed ? "\uE73E" : "\uE896",item.Label,$"Classic ADT · API {item.Api} · {item.Abi} · Software CPU",
                 installed ? "Create device" : "Download", async () => {
                     if (installed) { await LegacyForm(item); return; }
                     if (!await Ask(item.Label,"Download the historical Android SDK package and extract it into legacy-images?", "Download")) return;
@@ -87,12 +94,9 @@ public sealed partial class MainWindow
                         await AndroidSdk.Extract("https://dl.google.com/android/repository/" + item.Zip,item.Hash,
                             sdk.SampleRoot(item),DownloadProgress(ct),ct);
                     },true);
-                    if (File.Exists(Path.Combine(sdk.SampleFolder(item),"system.img"))) await LoadClassic();
-                });
-        }
-        Status.Text = "Choose a matching goldfish kernel and system image. ARMv6 requires its own compatible kernel.";
-        return Task.CompletedTask;
-    });
+                    if (File.Exists(Path.Combine(sdk.SampleFolder(item),"system.img"))) RenderImages();
+                }, installed ? ClassicMenu(item) : null,installed ? item : null);
+    }
 
     private async Task LegacyForm(AndroidSdk.Legacy? sample)
     {

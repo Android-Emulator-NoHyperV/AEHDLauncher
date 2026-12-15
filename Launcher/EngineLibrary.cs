@@ -30,6 +30,7 @@ internal sealed partial class AndroidSdk
                        File.Exists(Path.Combine(folder,"emulator-mips.exe"));
         if (!classic && !Directory.Exists(Path.Combine(folder, "qemu")))
             throw new IOException("The emulator's qemu folder is missing.");
+        Remember(folder);
         File.WriteAllText(Path.Combine(Runtime, classic ? "classic.txt" : "modern.txt"), folder);
         if (!classic) Emulator = Path.Combine(folder, "emulator.exe");
         return classic;
@@ -90,7 +91,9 @@ internal sealed partial class AndroidSdk
         var folder = build == ClassicTools ? build.Version : $"{build.Version}-{build.Build}-{build.Architecture}";
         var target = await Extract(build.Url, build.Sha256, Path.Combine(parent,folder), progress,token);
         File.WriteAllText(Path.Combine(Runtime,"downloads.txt"), parent);
-        return Directory.EnumerateFiles(target, "emulator.exe", SearchOption.AllDirectories)
+        var engine = Directory.EnumerateFiles(target, "emulator.exe", SearchOption.AllDirectories)
             .Select(Path.GetDirectoryName).FirstOrDefault() ?? throw new IOException($"No emulator.exe in {target}.");
+        Remember(engine,true);
+        return engine;
     }
 }
