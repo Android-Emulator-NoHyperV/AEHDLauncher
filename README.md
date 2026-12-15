@@ -1,38 +1,73 @@
 # AEHD Launcher
 
-AEHD Launcher is a WinUI 3 desktop app for Windows x64 targeting .NET 10.
-It uses Android SDK Manager to download x86_64 images, creates Pixel 6 virtual
-devices and launches them with hardware acceleration required and WHPX off.
+WinUI 3 launcher for Windows x64, with AEHD acceleration for modern x86
+guests and software emulation for classic Android devices.
 
-## Run the launcher
+## Run
 
-Install the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10),
-Android SDK Command-line Tools (latest), platform-tools, an AEHD-capable emulator
-and Java. Set ANDROID_HOME to the SDK directory. Use Google's signed
-[AEHD 2.2 release](https://github.com/google/android-emulator-hypervisor-driver/releases/tag/v2.2).
-The launcher checks driver availability before starting a device.
+The launcher is framework-dependent. Install the x64 [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10)
+and [Windows App Runtime 2.7.2](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads).
+Set ANDROID_HOME to your Android SDK. SDK image management requires Java,
+Command-line Tools (latest) and platform-tools. Hardware mode requires
+[Google's signed AEHD 2.2](https://github.com/google/android-emulator-hypervisor-driver/releases/tag/v2.2).
 
-Build with a .NET SDK supporting .NET 10 on Windows. Publish to a directory
-named app in the checkout and keep the output files together.
+Build with a .NET SDK supporting .NET 10. Publish to a clean app folder
+to avoid retaining old self-contained runtime files.
 
 ```powershell
-dotnet publish Launcher -c Release -o ".\app"
-& ".\app\AEHD.Launcher.exe"
+dotnet publish Launcher -c Release --no-self-contained -o .\app
+.\app\AEHD.Launcher.exe
 ```
 
-1. Open **System images** and choose an image type.
-   - **Google Play (GMS)** includes Play Store and Play services.
-   - **Pure AOSP** uses the SDK's default images without Google services.
-   - **Google APIs** provides Play services without Play Store.
-2. Select **Download** and confirm the installation. If a license is missing,
-   review it in Android Studio's SDK Manager and retry.
-3. Select **Create device**, choose a unique name, then select **Start** under
-   **Virtual devices**. The launcher uses the local avd directory. SDK images remain in ANDROID_HOME.
+## Emulators
 
-The launcher prefers the saved emulator under `emulator`
-and otherwise uses the SDK emulator. Set AEHD_EMULATOR to the full path of a
-custom emulator.exe to override this selection. Android Studio keeps its own
-emulator configuration.
+Open **Emulator versions** to search the [Google archive](https://developer.android.com/studio/emulator_archive)
+by version, channel, architecture or build number. The [bundled Windows catalog](Launcher/Emulators.csv)
+contains 235 distinct ZIPs with SHA-256 checksums. Refresh retrieves current
+entries. Classic [SDK Tools 25.2.5](https://dl.google.com/android/repository/tools_r25.2.5-windows.zip)
+is listed separately. Archive availability and AEHD compatibility vary.
+
+Choose a download parent folder. The app checks SHA-256 before extracting to
+a new version-specific folder. Confirm activation separately. Windows ARM64
+packages are download-only on this x64 launcher. **Import emulator folder**
+accepts a trusted directory containing emulator.exe and its supporting files.
+Modern and classic folders are remembered separately in runtime. **Use saved
+emulator** switches back to the local emulator folder. AEHD_EMULATOR overrides
+the modern executable at startup.
+
+## Devices
+
+- In **System images**, choose Google Play (GMS), Google APIs or pure AOSP.
+  SDK Manager installs these images under ANDROID_HOME. Review outstanding
+  SDK licenses in Android Studio before downloading.
+- **Create device** lets you select a parent for the new .avd folder.
+  **Import .avd** registers an existing device in place. Select the folder
+  containing config.ini. The referenced system image must be installed.
+  Device registration files live under avd. Starting a device uses its real data.
+- **Software only** disables CPU acceleration and requests software graphics.
+  ARM and MIPS guests on x64 automatically use software. Software translation
+  can take several minutes. The selected engine must implement the guest CPU
+  and support the image's kernel and virtual hardware.
+
+## Classic ADT
+
+Install the classic tools on the **Classic ADT** page or import an existing
+tools directory. Choose a sample or supply a folder containing kernel-qemu,
+system.img, ramdisk.img and userdata.img. Choose the matching API and CPU.
+The samples come from Google's SDK repositories. Downloaded binaries, guest
+images and user data are excluded from Git.
+
+| Guest | Verified result on Windows x64 |
+| --- | --- |
+| ARMv5 ARM926, Android 2.2 | Android launcher active |
+| ARMv7 Cortex-A8, Android 4.0.2 | Boot completed |
+| MIPS, Android 4.2.1 | Android launcher active |
+| x86 API 10, classic engine | ADB connected, full boot unverified |
+| ARM64 API 36.1, modern QEMU virtual board | Android userspace reached, full boot unverified |
+| ARMv6 ARM1136 or ARM1176 | Experimental. Android 2.2 and 3.2 kernels stalled at startup. Supply a compatible goldfish kernel. |
+
+Run `dotnet run --project tests/Checks.csproj` for offline catalog, CPU
+selection and folder registration checks.
 
 ## Optional PowerShell 7 tools
 
@@ -50,7 +85,7 @@ $env:ANDROID_AVD_HOME = "$PWD\avd"
 
 Replace Pixel_6 with a device from the local avd directory. Save once before an SDK upgrade.
 The local copy in `emulator` stays independent of SDK Manager updates.
-The launcher disables WHPX and requires acceleration. Android Studio continues
+The PowerShell launcher disables WHPX and requires acceleration. Android Studio continues
 to use its own SDK emulator. Keep the SDK and system images installed.
 
 For an isolated smoke test, install Android SDK Command-line Tools (latest)

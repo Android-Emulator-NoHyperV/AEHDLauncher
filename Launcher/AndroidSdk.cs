@@ -3,26 +3,26 @@ using System.Text.RegularExpressions;
 
 namespace Launcher;
 
-internal record SystemImage(string Api, string Tag, bool Installed)
+internal record SystemImage(string Api, string Tag, string Abi, bool Installed)
 {
     public int Category => Tag switch { "google_apis_playstore" => 1, "default" => 2, _ => 3 };
     public string Name => Category switch { 1 => "Google Play (GMS)", 2 => "Pure AOSP", _ => "Google APIs" };
-    public string Package => $"system-images;android-{Api};{Tag};x86_64";
+    public string Package => $"system-images;android-{Api};{Tag};{Abi}";
     public string Description => Category switch {
         1 => "Play Store and Play services", 2 => "No Google services", _ => "Play services without Play Store"
     };
 }
 
-internal sealed class AndroidSdk
+internal sealed partial class AndroidSdk
 {
     private static string Local => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     public string Root { get; } = Environment.GetEnvironmentVariable("ANDROID_HOME")
         ?? Environment.GetEnvironmentVariable("ANDROID_SDK_ROOT") ?? Path.Combine(Local, "Android", "Sdk");
-    public string Emulator { get; }
+    public string Emulator { get; private set; }
     public string Home { get; }
     public string Tools => Path.Combine(Root, "cmdline-tools", "latest", "bin");
     private static readonly Regex PackagePattern = new(
-        @"^system-images[;/]android-(\d+(?:\.\d+)?(?:-ext\d+)?)[;/](google_apis_playstore|google_apis|default)[;/]x86_64(?=\s|\||$)");
+        @"^system-images[;/]android-(\d+(?:\.\d+)?(?:-ext\d+)?)[;/](google_apis_playstore|google_apis|default)[;/](x86_64|x86|armeabi-v7a|armeabi|arm64-v8a|mips)(?=\s|\||$)");
 
     public AndroidSdk()
     {
@@ -31,7 +31,7 @@ internal sealed class AndroidSdk
         while (dir.Parent != null && dir.Name != "app" && !File.Exists(Path.Combine(dir.FullName, "Launcher.csproj")))
             dir = dir.Parent;
         Home = dir.Parent?.FullName ?? AppContext.BaseDirectory;
-        var saved = Path.Combine(Home, "emulator", "emulator.exe");
+        var saved = Path.Combine(Preference("modern", Path.Combine(Home,"emulator")), "emulator.exe");
         Emulator = Environment.GetEnvironmentVariable("AEHD_EMULATOR") ??
             (File.Exists(saved) ? saved : Path.Combine(Root, "emulator", "emulator.exe"));
     }
@@ -42,10 +42,11 @@ internal sealed class AndroidSdk
         var local = Directory.Exists(folder)
             ? Directory.EnumerateDirectories(folder, "android-*")
                 .SelectMany(api => Directory.EnumerateDirectories(api)
-                    .Select(tag => $"system-images;{Path.GetFileName(api)};{Path.GetFileName(tag)};x86_64"))
+                    .SelectMany(tag => Directory.EnumerateDirectories(tag)
+                        .Select(dir => $"system-images;{Path.GetFileName(api)};{Path.GetFileName(tag)};{Path.GetFileName(dir)}")))
             : [];
         return listing.Split('\n').Concat(local).Select(line => PackagePattern.Match(line.Trim()))
-            .Where(m => m.Success).Select(m => new SystemImage(m.Groups[1].Value, m.Groups[2].Value, false))
+            .Where(m => m.Success).Select(m => new SystemImage(m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value, false))
             .Distinct().Select(i => i with { Installed = IsInstalled(i) })
             .Where(i => i.Installed || listing.Contains(i.Package) || listing.Contains(i.Package.Replace(';','/')))
             .OrderByDescending(i => i.Installed)
@@ -69,7 +70,7 @@ internal sealed class AndroidSdk
             Arguments = batch ? $"/d /c .\\{Path.GetFileName(file)} {args}" : args,
             UseShellExecute = false, CreateNoWindow = true
         };
-        start.Environment["ANDROID_HOME"] = Root;
+        start.Environment["ANDROID_HOME"] = start.Environment["ANDROID_SDK_ROOT"] = Root;
         start.Environment["ANDROID_AVD_HOME"] = Directory.CreateDirectory(Path.Combine(Home, "avd")).FullName;
         start.Environment["ANDROID_USER_HOME"] = Directory.CreateDirectory(Path.Combine(Home, "runtime")).FullName;
         return start;
@@ -118,18 +119,27 @@ internal sealed class AndroidSdk
         if (!IsInstalled(image)) throw new IOException("Installation incomplete. Check free space and SDK licenses.");
     }
 
-    public async Task Create(SystemImage image, string name, CancellationToken token)
+    public async Task Create(SystemImage image, string name, string parent, CancellationToken token)
     {
         if (!IsInstalled(image) || !PackagePattern.IsMatch(image.Package)) throw new IOException("Install this image first.");
         if (!Regex.IsMatch(name, @"\A[A-Za-z0-9][A-Za-z0-9_-]{0,62}\z"))
             throw new ArgumentException("Start with a letter or digit. Use up to 63 letters, digits, underscores or hyphens.");
+        if (!Directory.Exists(parent) || !Path.IsPathFullyQualified(parent))
+            throw new IOException("Choose an existing parent folder.");
+        var path = Path.Combine(Path.GetFullPath(parent), name + ".avd");
+        if (path.IndexOfAny(['%', '"', '\r', '\n']) >= 0)
+            throw new IOException("Choose a folder without percent signs or quotes.");
+        EnsureAvailable(name, path);
+        if (Path.Exists(path)) throw new IOException("That device folder already exists.");
+        var device = int.Parse(Regex.Match(image.Api, @"^\d+").Value) < 21 ? "Nexus 4" : "pixel_6";
         await Run(Path.Combine(Tools,"avdmanager.bat"),
-            $"create avd -n {name} -k {image.Package} --device pixel_6", token, input: "no");
+            $"create avd -n {name} -k {image.Package} --device \"{device}\" -p \"{path}\"", token, input: "no");
     }
 
-    public async Task<string[]> Devices(CancellationToken token) =>
-        (await Run(Emulator, "-list-avds", token)).Split('\n', StringSplitOptions.TrimEntries)
-            .Where(s => Regex.IsMatch(s, @"^[a-zA-Z0-9_.-]+$")).ToArray();
+    public string[] Devices() => Directory.EnumerateFiles(AvdRoot, "*.ini")
+        .Select(path => Path.GetFileNameWithoutExtension(path))
+        .Where(name => Regex.IsMatch(name, @"^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$") &&
+            File.Exists(Path.Combine(Folder(name), "config.ini"))).Order().ToArray();
 
     public async Task Check(CancellationToken token)
     {
@@ -138,10 +148,12 @@ internal sealed class AndroidSdk
             throw new IOException($"AEHD 2.2 unavailable. {output.Trim()}");
     }
 
-    public async Task Launch(string name, CancellationToken token)
+    public async Task Launch(string name, bool software, CancellationToken token)
     {
-        await Check(token);
-        var start = Command(Emulator, $"-avd {name} -feature -WindowsHypervisorPlatform -accel on");
+        var guest = Describe(name);
+        software |= guest.Software;
+        if (!software) await Check(token);
+        var start = software ? SoftwareCommand(name, guest) : Command(Emulator, $"-avd {name} -feature -WindowsHypervisorPlatform -accel on");
         using var process = Process.Start(start) ?? throw new IOException("Could not start the emulator.");
         await Task.Delay(1800);
         if (process.HasExited && process.ExitCode != 0)
