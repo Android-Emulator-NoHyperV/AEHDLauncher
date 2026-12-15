@@ -84,9 +84,21 @@
     </DataTemplate>
    </ListView.ItemTemplate>
   </ListView>
-  <ScrollViewer Grid.Row="3" x:Name="Scroll">
+  <Grid Grid.Row="3" x:Name="LibraryPane">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+   <Grid x:Name="ImageHeader" Visibility="Collapsed" Margin="63,0,229,8" ColumnSpacing="12">
+    <Grid.ColumnDefinitions>
+     <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="1.6*"/>
+    </Grid.ColumnDefinitions>
+    <TextBlock Text="API level" FontWeight="SemiBold"/>
+    <TextBlock Grid.Column="1" Text="Android version" TextWrapping="Wrap" FontWeight="SemiBold"/>
+    <TextBlock Grid.Column="2" Text="Arch" FontWeight="SemiBold"/>
+    <TextBlock Grid.Column="3" Text="Build type" FontWeight="SemiBold"/>
+   </Grid>
+   <ScrollViewer Grid.Row="1" x:Name="Scroll">
    <StackPanel x:Name="Rows" Spacing="6" Padding="0,0,12,6"/>
-  </ScrollViewer>
+   </ScrollViewer>
+  </Grid>
   <StackPanel Grid.Row="4" Spacing="8">
    <ProgressBar x:Name="Progress" Visibility="Collapsed" IsIndeterminate="True"/>
    <Grid ColumnSpacing="12">

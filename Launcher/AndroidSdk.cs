@@ -3,17 +3,25 @@ using System.Text.RegularExpressions;
 
 namespace Launcher;
 
+internal record ImageFields(string Api, string Release, string Arch, string Flavor)
+{
+    public string Label => $"[API {Api}] [Android {Release}] [{Arch}] [{Flavor}]";
+    public Version Level => new Version(Api.Split('-')[0] + (Api.Contains('.') ? "" : ".0"));
+    public int Extension => int.TryParse(Api.Split("-ext").ElementAtOrDefault(1), out var n) ? n : 0;
+}
+
 internal record SystemImage(string Api, string Tag, string Abi, bool Installed)
 {
-    public string Label => ImageLabel(Api, AndroidVersion(Api), Abi, Name);
+    public string Label => Fields.Label;
+    public ImageFields Fields => Classify(Api, AndroidVersion(Api), Abi, Name);
 
-    internal static string ImageLabel(string api, string version, string abi, string type)
+    internal static ImageFields Classify(string api, string version, string abi, string type)
     {
         var arch = abi switch {
             "armeabi" => "ARMv5", "armeabi-v7a" => "ARMv7", "arm64-v8a" => "ARM64",
             "mips" => "MIPS", _ => abi
         };
-        return $"[API {api}] [Android {version}] [{arch}] [{type}]";
+        return new(api, version, arch, type);
     }
 
     // SDK extensions retain the Android release of the base platform.

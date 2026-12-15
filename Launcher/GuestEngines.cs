@@ -8,7 +8,8 @@ internal sealed partial class AndroidSdk
 {
     public record Legacy(string AndroidVersion, int Api, string Abi, string Cpu, string Zip, string Hash, string Images)
     {
-        public string Label => SystemImage.ImageLabel(Api.ToString(), AndroidVersion, Abi, "AOSP (Classic ADT)");
+        public string Label => Fields.Label;
+        public ImageFields Fields => SystemImage.Classify(Api.ToString(), AndroidVersion, Abi, "AOSP (Classic ADT)");
     }
     public static readonly Legacy[] Samples = [
         new("3.2",13,"armeabi","arm926","android-3.2_r01.zip",

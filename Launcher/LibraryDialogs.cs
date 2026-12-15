@@ -97,7 +97,7 @@ public sealed partial class MainWindow
                             sdk.SampleRoot(item),DownloadProgress(ct),ct);
                     },true);
                     if (File.Exists(Path.Combine(sdk.SampleFolder(item),"system.img"))) RenderImages();
-                }, installed ? ClassicMenu(item) : null,installed ? item : null);
+                }, installed ? ClassicMenu(item) : null,installed ? item : null,item.Fields);
     }
 
     private async Task LegacyForm(AndroidSdk.Legacy? sample)

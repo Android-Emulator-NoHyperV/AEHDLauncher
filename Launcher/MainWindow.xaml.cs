@@ -57,6 +57,7 @@ public sealed partial class MainWindow : Window
             Search.Text = "";
         previousPage = (images,installed);
         showImages = images;
+        ImageHeader.Visibility = images ? Visibility.Visible : Visibility.Collapsed;
         InstalledEngines.IsChecked = installed;
         InstalledOnly.Visibility = images ? Visibility.Visible : Visibility.Collapsed;
         EnginePath.Text = sdk.EngineInfo;
@@ -65,7 +66,7 @@ public sealed partial class MainWindow : Window
         Images.IsChecked = images;
         LocalOnly.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
         Builds.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
-        Scroll.Visibility = installed ? Visibility.Collapsed : Visibility.Visible;
+        LibraryPane.Visibility = installed ? Visibility.Collapsed : Visibility.Visible;
         Devices.IsChecked = !images && !installed;
         DeviceActions.Visibility = images || installed ? Visibility.Collapsed : Visibility.Visible;
         ImportImage.Visibility = ImageFilters.Visibility = images ? Visibility.Visible : Visibility.Collapsed;
@@ -96,7 +97,7 @@ public sealed partial class MainWindow : Window
         if (refresh || listing.Length == 0) listing = await sdk.List(token);
         if (!listing.Contains("system-images")) throw new IOException("No remote images returned. Check your network and SDK tools.");
         RenderImages();
-        Status.Text = "Installed images appear first. Downloads use Android SDK Manager.";
+        Status.Text = "Images are sorted by API level. Use Installed only to see local images.";
     }, true);
 
     private void RenderImages()
@@ -113,20 +114,27 @@ public sealed partial class MainWindow : Window
             .Where(i => Match($"Classic ADT {i.Label} {LibrarySearch.Aliases(i.Abi,i.Cpu)} {i.Cpu}"))
             .Where(i => InstalledOnly.IsChecked != true || SampleInstalled(i)).OrderByDescending(i => i.Api).ToList();
         Heading.Text = $"System images ({items.Count + legacy.Count})";
-        foreach (bool installed in new[] { true, false })
+        var rows = items.Select(i => (Fields:i.Fields, Installed:i.Installed, Item:(object)i))
+            .Concat(legacy.Select(i => (Fields:i.Fields, Installed:SampleInstalled(i), Item:(object)i)))
+            .OrderByDescending(r => r.Fields.Level).ThenByDescending(r => r.Fields.Extension)
+            .ThenByDescending(r => r.Fields.Release).ThenBy(r => r.Fields.Arch).ThenBy(r => r.Fields.Flavor);
+        foreach (var row in rows)
         {
-            foreach (var sample in legacy.Where(i => SampleInstalled(i) == installed)) SampleCard(sample,installed);
-            foreach (var item in items.Where(i => i.Installed == installed))
-                Card(installed ? "\uE73E" : "\uE896",
-                    item.Label,
-                    (installed ? "Installed   ·   " : "") + item.Abi + "   ·   " + item.Description,
-                    installed ? "Create device" : "Download",
-                    () => installed ? CreateDevice(item) : Download(item), ImageMenu(item),item);
+            if (row.Item is AndroidSdk.Legacy sample)
+            {
+                SampleCard(sample,row.Installed);
+                continue;
+            }
+            var item = (SystemImage)row.Item;
+            Card(item.Installed ? "\uE73E" : "\uE896", item.Label,
+                (item.Installed ? "Installed   |   " : "") + item.Abi + "   |   " + item.Description,
+                item.Installed ? "Create device" : "Download",
+                () => item.Installed ? CreateDevice(item) : Download(item), ImageMenu(item),item,row.Fields);
         }
         if (Rows.Children.Count == 0) Rows.Children.Add(new TextBlock { Text="No matching images. Try a different filter." });
     }
 
-    private void Card(string glyph, string title, string details, string label, Func<Task> action, MenuFlyout? menu = null,object? selection = null)
+    private void Card(string glyph, string title, string details, string label, Func<Task> action, MenuFlyout? menu = null,object? selection = null, ImageFields? fields = null)
     {
         var grid = new Grid { ColumnSpacing = 16 };
         grid.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
@@ -142,7 +150,21 @@ public sealed partial class MainWindow : Window
         }
         else grid.Children.Add(new FontIcon { Glyph = glyph, FontSize = 20, Width = 28 });
         var text = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(new TextBlock { Text = title, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+        if (fields != null)
+        {
+            var columns = new Grid { ColumnSpacing = 12 };
+            string[] values = [fields.Api, fields.Release, fields.Arch, fields.Flavor];
+            for (int i = 0; i < values.Length; i++)
+            {
+                columns.ColumnDefinitions.Add(new() { Width = new GridLength(i == 3 ? 1.6 : 1, GridUnitType.Star) });
+                var cell = new TextBlock { Text = values[i], TextWrapping = TextWrapping.Wrap,
+                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
+                Grid.SetColumn(cell,i);
+                columns.Children.Add(cell);
+            }
+            text.Children.Add(columns);
+        }
+        else text.Children.Add(new TextBlock { Text = title, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             TextTrimming = TextTrimming.CharacterEllipsis });
         text.Children.Add(new TextBlock { Text = details, TextWrapping = TextWrapping.Wrap,
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
@@ -152,6 +174,11 @@ public sealed partial class MainWindow : Window
         var button = new Button { Content = label, MinWidth = 116 };
         button.Click += async (_, _) => { if (operation == null) await action(); };
         var controls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        if (fields != null)
+        {
+            controls.Width = 184;
+            button.Width = 128;
+        }
         controls.Children.Add(button);
         if (menu != null)
         {

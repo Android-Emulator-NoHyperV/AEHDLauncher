@@ -21,6 +21,8 @@ foreach (var sorted in new[] { EmulatorArchive.Catalog([]), EmulatorArchive.Cata
 Require(AndroidSdk.Samples.Single(i => i.Api == 2).Label == "[API 2] [Android 1.1] [ARMv5] [AOSP (Classic ADT)]", "Classic label");
 Require(new SystemImage("35-ext14","google_apis_playstore","arm64-v8a",false).Label ==
     "[API 35-ext14] [Android 15] [ARM64] [Google Play (GMS)]", "Extended API label");
+Require(new SystemImage("36.1","default","x86",false).Fields.Level >
+    new SystemImage("36-ext19","default","x86",false).Fields.Level, "API minor version ordering");
 var sdk = new AndroidSdk();
 var ids = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory,"SystemImages.txt"));
 var snapshot = sdk.Catalog(string.Join("\n",ids)).Select(i => i.Package).ToHashSet();
