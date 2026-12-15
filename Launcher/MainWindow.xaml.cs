@@ -70,8 +70,6 @@ public sealed partial class MainWindow : Window
         ImageList.Visibility = ImageHeader.Visibility = images ? Visibility.Visible : Visibility.Collapsed;
         InstalledEngines.IsChecked = installed;
         InstalledOnly.Visibility = images ? Visibility.Visible : Visibility.Collapsed;
-        EnginePath.Text = sdk.EngineInfo;
-        ToolTipService.SetToolTip(EnginePath, sdk.Emulator + "\n" + sdk.Classic);
         ToolTipService.SetToolTip(Engine, sdk.Emulator);
         Images.IsChecked = images;
         LocalOnly.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;

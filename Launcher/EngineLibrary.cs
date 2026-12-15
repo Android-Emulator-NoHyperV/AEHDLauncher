@@ -17,7 +17,6 @@ internal sealed partial class AndroidSdk
 
     public string Classic => Preference("classic", Path.Combine(Home, "engines", "25.2.5", "tools"));
     public string DownloadRoot => Preference("downloads", Path.Combine(Home, "engines"));
-    public string EngineInfo => $"Emulator {Revision(Emulator)}  ·  Classic {Revision(Path.Combine(Classic, "emulator.exe"))}";
     private static string Revision(string exe) => !File.Exists(exe) ? "unavailable" :
         Property(Path.Combine(Path.GetDirectoryName(exe)!, "source.properties"), "Pkg.Revision") ?? "custom";
 

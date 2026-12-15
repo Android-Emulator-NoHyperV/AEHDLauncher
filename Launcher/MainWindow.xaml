@@ -135,7 +135,6 @@
    <StackPanel Orientation="Horizontal" Spacing="10">
     <Button x:Name="ImportEngine" Click="ImportEngine_Click" Content="Import emulator folder"/>
     <Button x:Name="ResetEngine" Click="ResetEngine_Click" Content="Use saved emulator"/>
-    <TextBlock x:Name="EnginePath" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
    </StackPanel>
    <StackPanel Orientation="Horizontal" Spacing="12">
    <Button x:Name="SdkSettings" Content="Android SDK..." Click="SdkSettings_Click"/>
