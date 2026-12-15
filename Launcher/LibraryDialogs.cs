@@ -87,7 +87,7 @@ public sealed partial class MainWindow
 
     private void SampleCard(AndroidSdk.Legacy item,bool installed)
     {
-            Card(installed ? "\uE73E" : "\uE896",item.Label,$"Classic ADT · API {item.Api} · {item.Abi} · Software CPU",
+            Card(installed ? "\uE73E" : "\uE896",item.Label,(installed ? "Installed   ·   " : "") + $"{item.Abi} · Software CPU",
                 installed ? "Create device" : "Download", async () => {
                     if (installed) { await LegacyForm(item); return; }
                     if (!await Ask(item.Label,"Download the historical Android SDK package and extract it into legacy-images?", "Download")) return;

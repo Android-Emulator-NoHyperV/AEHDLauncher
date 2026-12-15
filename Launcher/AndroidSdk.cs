@@ -5,6 +5,29 @@ namespace Launcher;
 
 internal record SystemImage(string Api, string Tag, string Abi, bool Installed)
 {
+    public string Label => ImageLabel(Api, AndroidVersion(Api), Abi, Name);
+
+    internal static string ImageLabel(string api, string version, string abi, string type)
+    {
+        var arch = abi switch {
+            "armeabi" => "ARMv5", "armeabi-v7a" => "ARMv7", "arm64-v8a" => "ARM64",
+            "mips" => "MIPS", _ => abi
+        };
+        return $"[API {api}] [Android {version}] [{arch}] [{type}]";
+    }
+
+    // SDK extensions retain the Android release of the base platform.
+    private static string AndroidVersion(string api) => api.Split('-')[0] switch {
+        "1" => "1.0", "2" => "1.1", "3" => "1.5", "4" => "1.6", "5" => "2.0",
+        "6" => "2.0.1", "7" => "2.1", "8" => "2.2", "9" => "2.3", "10" => "2.3.3",
+        "11" => "3.0", "12" => "3.1", "13" => "3.2", "14" => "4.0", "15" => "4.0.3",
+        "16" => "4.1", "17" => "4.2", "18" => "4.3", "19" => "4.4", "20" => "4.4W",
+        "21" => "5.0", "22" => "5.1", "23" => "6.0", "24" => "7.0", "25" => "7.1",
+        "26" => "8.0", "27" => "8.1", "28" => "9", "29" => "10", "30" => "11",
+        "31" => "12", "32" => "12L", "33" => "13", "34" => "14", "35" => "15",
+        "36" or "36.0" or "36.1" => "16", "37" or "37.0" => "17", _ => "unknown"
+    };
+
     public int Category => Tag switch { "google_apis_playstore" => 1, "default" => 2, "google_apis" => 3, "android-wear" => 5, "android-tv" => 6, "google-tv" => 7, _ => 8 };
     public string Name => Category switch { 1 => "Google Play (GMS)", 2 => "Pure AOSP", 3 => "Google APIs", 5 => "Wear OS", 6 => "Android TV", 7 => "Google TV", _ => "Android Automotive" };
     public string Package => $"system-images;android-{Api};{Tag};{Abi}";

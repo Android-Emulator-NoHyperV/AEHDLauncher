@@ -12,6 +12,15 @@ Require(Enumerable.Range(1,14).All(api => AndroidSdk.Samples.Any(s => s.Api == a
 Require(AndroidSdk.Samples.All(s => Convert.FromHexString(s.Hash).Length == 32), "Missing image digest");
 Require(LibrarySearch.Matches("api2 arm", "API 2 ARMv5") && !LibrarySearch.Matches("API 2","API 25 Android 2"), "API filter");
 Require(builds.Any(b => b.Tools && b.Version == "18"), "Missing classic SDK tools");
+foreach (var sorted in new[] { EmulatorArchive.Catalog([]), EmulatorArchive.Catalog(builds.Reverse()) })
+{
+    int index = Array.FindIndex(sorted, b => b.Version == "25.2.5");
+    Require(index > 0 && sorted[index-1].Version == "25.3.1" && sorted[index+1].Version == "25.2.4"
+        && sorted.Last().Version == "18", "Emulator numeric ordering");
+}
+Require(AndroidSdk.Samples.Single(i => i.Api == 2).Label == "[API 2] [Android 1.1] [ARMv5] [AOSP (Classic ADT)]", "Classic label");
+Require(new SystemImage("35-ext14","google_apis_playstore","arm64-v8a",false).Label ==
+    "[API 35-ext14] [Android 15] [ARM64] [Google Play (GMS)]", "Extended API label");
 var sdk = new AndroidSdk();
 var ids = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory,"SystemImages.txt"));
 var snapshot = sdk.Catalog(string.Join("\n",ids)).Select(i => i.Package).ToHashSet();

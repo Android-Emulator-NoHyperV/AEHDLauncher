@@ -18,6 +18,14 @@ internal static class EmulatorArchive
         @"https://(?:redirector|edgedl\.me)\.gvt1\.com/edgedl/android/repository/(emulator[-_]windows_(x64|aarch64)-(\d+)\.zip)");
     private static readonly Regex Header = new(@"Android Emulator (?:\(Preview\) )?\(([\d.]+)\)\s+(\w+)");
 
+    internal static EmulatorBuild[] Catalog(IEnumerable<EmulatorBuild> remote) =>
+        remote.Concat(Bundled()).Append(AndroidSdk.ClassicTools)
+            .DistinctBy(b => (b.Build,b.Architecture,b.Tools ? b.Version : ""))
+            .OrderByDescending(b => Version.TryParse(b.Version.Contains('.') ? b.Version : b.Version + ".0",
+                out var version) ? version : null)
+            .ThenByDescending(b => long.TryParse(b.Build, out var build) ? build : 0)
+            .ToArray();
+
     public static IEnumerable<EmulatorBuild> Bundled()
     {
         foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Emulators.csv")).Skip(1))

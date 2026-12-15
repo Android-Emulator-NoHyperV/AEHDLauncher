@@ -107,10 +107,10 @@ public sealed partial class MainWindow : Window
             .Where(i => selectedAbi == null || i.Abi == selectedAbi)
             .Where(i => Filter.SelectedIndex <= 0 || i.Category == Filter.SelectedIndex)
             .Where(i => InstalledOnly.IsChecked != true || i.Installed)
-            .Where(i => Match($"API {i.Api} {i.Name} {i.Tag} {LibrarySearch.Aliases(i.Abi)}")).ToList();
+            .Where(i => Match($"{i.Label} {i.Tag} {LibrarySearch.Aliases(i.Abi)}")).ToList();
         var legacy = AndroidSdk.Samples.Where(i => Filter.SelectedIndex is 0 or 2 or 4)
             .Where(i => selectedAbi == null || i.Abi == selectedAbi)
-            .Where(i => Match($"Classic ADT {i.Label} {LibrarySearch.Aliases(i.Abi,i.Cpu)} {i.Cpu} API {i.Api}"))
+            .Where(i => Match($"Classic ADT {i.Label} {LibrarySearch.Aliases(i.Abi,i.Cpu)} {i.Cpu}"))
             .Where(i => InstalledOnly.IsChecked != true || SampleInstalled(i)).OrderByDescending(i => i.Api).ToList();
         Heading.Text = $"System images ({items.Count + legacy.Count})";
         foreach (bool installed in new[] { true, false })
@@ -118,8 +118,8 @@ public sealed partial class MainWindow : Window
             foreach (var sample in legacy.Where(i => SampleInstalled(i) == installed)) SampleCard(sample,installed);
             foreach (var item in items.Where(i => i.Installed == installed))
                 Card(installed ? "\uE73E" : "\uE896",
-                    $"API {item.Api}   ·   {item.Abi}   ·   {item.Name}",
-                    (installed ? "Installed   ·   " : "") + item.Description,
+                    item.Label,
+                    (installed ? "Installed   ·   " : "") + item.Abi + "   ·   " + item.Description,
                     installed ? "Create device" : "Download",
                     () => installed ? CreateDevice(item) : Download(item), ImageMenu(item),item);
         }
@@ -230,13 +230,12 @@ public sealed partial class MainWindow : Window
     private Task LoadInstalled(bool refresh = false) => Busy("Checking Google's emulator archive...", async token =>
     {
         Switch(false, installed:true);
-        var bundled = EmulatorArchive.Bundled().Append(AndroidSdk.ClassicTools).ToArray();
-        builds ??= bundled;
+        builds ??= EmulatorArchive.Catalog([]);
         RenderEngines();
         if (refresh)
         {
             try {
-                builds = (await EmulatorArchive.Fetch(token)).Concat(bundled).DistinctBy(b => (b.Build,b.Architecture,b.Tools ? b.Version : "")).ToArray();
+                builds = EmulatorArchive.Catalog(await EmulatorArchive.Fetch(token));
                 RenderEngines();
             }
             catch (Exception ex) when (ex is IOException or HttpRequestException or TaskCanceledException) {
