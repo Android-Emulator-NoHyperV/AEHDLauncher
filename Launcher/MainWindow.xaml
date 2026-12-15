@@ -7,26 +7,28 @@
  </Window.SystemBackdrop>
  <Grid x:Name="Root">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
-  <TitleBar x:Name="WindowCaption" Title="AEHD Launcher" Background="Transparent"/>
-  <Grid Grid.Row="1" Padding="26,12,26,20" RowSpacing="12">
-  <Grid.RowDefinitions>
-   <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
-   <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
-  </Grid.RowDefinitions>
-  <Grid ColumnSpacing="14">
-   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-   <Border Background="#153E35" CornerRadius="12" Width="50" Height="50">
-    <FontIcon Glyph="&#xE8CC;" Foreground="#87F7BE" FontSize="25"/>
-   </Border>
-   <StackPanel Grid.Column="1" VerticalAlignment="Center">
-    <TextBlock Text="AEHD Launcher" Style="{ThemeResource TitleTextBlockStyle}"/>
-    <TextBlock x:Name="Engine" Text="Checking acceleration…" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
-   </StackPanel>
-   <Button Grid.Column="2" x:Name="Refresh" Click="Refresh_Click" ToolTipService.ToolTip="Refresh devices and images" AutomationProperties.Name="Refresh">
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Grid x:Name="WindowCaption" Background="Transparent" Padding="26,10,12,8" ColumnSpacing="14">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Border Background="#153E35" CornerRadius="12" Width="50" Height="50">
+     <FontIcon Glyph="&#xE8CC;" Foreground="#87F7BE" FontSize="25"/>
+    </Border>
+    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+     <TextBlock Text="AEHD Launcher" Style="{ThemeResource TitleTextBlockStyle}"/>
+     <TextBlock x:Name="Engine" Text="Checking acceleration…" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+   </Grid>
+   <Button Grid.Column="1" Margin="0,0,156,0" VerticalAlignment="Center" x:Name="Refresh" Click="Refresh_Click" ToolTipService.ToolTip="Refresh devices and images" AutomationProperties.Name="Refresh">
     <FontIcon Glyph="&#xE72C;" FontSize="16"/>
    </Button>
   </Grid>
-  <Grid Grid.Row="1">
+  <Grid Grid.Row="1" Padding="26,6,26,20" RowSpacing="12">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+   <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <Grid Grid.Row="0">
    <StackPanel Orientation="Horizontal" Spacing="8">
     <ToggleButton x:Name="Devices" Content="Virtual devices" Click="Devices_Click" IsChecked="True"/>
     <ToggleButton x:Name="Images" Content="System images" Click="Images_Click"/>
@@ -50,7 +52,7 @@
    </ComboBox>
    </StackPanel>
   </Grid>
-  <Grid Grid.Row="2" RowSpacing="10">
+  <Grid Grid.Row="1" RowSpacing="10">
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <TextBlock x:Name="Heading" Style="{ThemeResource SubtitleTextBlockStyle}" VerticalAlignment="Center"/>
    <CheckBox x:Name="LocalOnly" Content="Installed only" HorizontalAlignment="Right" Visibility="Collapsed" Click="LocalOnly_Click"/>
@@ -72,7 +74,7 @@
     <Button x:Name="NewDevice" HorizontalAlignment="Right" Style="{ThemeResource AccentButtonStyle}" Click="Images_Click" Content="+  New device"/>
    </StackPanel>
   </Grid>
-  <ListView x:Name="Builds" Grid.Row="3" Visibility="Collapsed" SelectionMode="Multiple" SelectionChanged="Builds_Changed"
+  <ListView x:Name="Builds" Grid.Row="2" Visibility="Collapsed" SelectionMode="Multiple" SelectionChanged="Builds_Changed"
             HorizontalContentAlignment="Stretch">
    <ListView.Header>
     <StackPanel x:Name="EngineRows" Spacing="6" Padding="0,0,12,6"/>
@@ -90,7 +92,7 @@
     </DataTemplate>
    </ListView.ItemTemplate>
   </ListView>
-  <Grid Grid.Row="3" x:Name="LibraryPane">
+  <Grid Grid.Row="2" x:Name="LibraryPane">
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
    <Grid x:Name="ImageHeader" Visibility="Collapsed" Margin="63,0,229,8" ColumnSpacing="12">
     <Grid.ColumnDefinitions>
@@ -131,7 +133,7 @@
    <StackPanel x:Name="Rows" Spacing="6" Padding="0,0,12,6"/>
    </ScrollViewer>
   </Grid>
-  <StackPanel Grid.Row="4" Spacing="8">
+  <StackPanel Grid.Row="3" Spacing="8">
    <ProgressBar x:Name="Progress" Visibility="Collapsed" IsIndeterminate="True"/>
    <Grid ColumnSpacing="12">
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
