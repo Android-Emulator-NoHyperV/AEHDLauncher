@@ -1,0 +1,9 @@
+/app/
+/avd/
+/emulator/
+/runtime/
+/logs/
+**/bin/
+**/obj/
+.vs/
+*.user

@@ -1,0 +1,51 @@
+<Window x:Class="Launcher.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="AEHD Launcher">
+ <Grid x:Name="Root" Background="{ThemeResource LayerFillColorAltBrush}" Padding="32,24" RowSpacing="16">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+   <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <Grid ColumnSpacing="14">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Border Background="#153E35" CornerRadius="12" Width="50" Height="50">
+    <FontIcon Glyph="&#xE8CC;" Foreground="#87F7BE" FontSize="25"/>
+   </Border>
+   <StackPanel Grid.Column="1" VerticalAlignment="Center">
+    <TextBlock Text="AEHD Launcher" Style="{ThemeResource TitleTextBlockStyle}"/>
+    <TextBlock x:Name="Engine" Text="Checking acceleration…" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+   </StackPanel>
+   <Button Grid.Column="2" x:Name="Refresh" Click="Refresh_Click" ToolTipService.ToolTip="Refresh devices and images" AutomationProperties.Name="Refresh">
+    <FontIcon Glyph="&#xE72C;" FontSize="16"/>
+   </Button>
+  </Grid>
+  <Grid Grid.Row="1">
+   <StackPanel Orientation="Horizontal" Spacing="8">
+    <ToggleButton x:Name="Devices" Content="Virtual devices" Click="Devices_Click" IsChecked="True"/>
+    <ToggleButton x:Name="Images" Content="System images" Click="Images_Click"/>
+   </StackPanel>
+   <ComboBox x:Name="Filter" HorizontalAlignment="Right" Width="184" SelectedIndex="0" Visibility="Collapsed"
+             SelectionChanged="Filter_Changed" AutomationProperties.Name="Image type">
+    <ComboBoxItem Content="All images"/><ComboBoxItem Content="Google Play (GMS)"/>
+    <ComboBoxItem Content="Pure AOSP"/><ComboBoxItem Content="Google APIs"/>
+   </ComboBox>
+  </Grid>
+  <Grid Grid.Row="2">
+   <TextBlock x:Name="Heading" Style="{ThemeResource SubtitleTextBlockStyle}" VerticalAlignment="Center"/>
+   <Button x:Name="NewDevice" HorizontalAlignment="Right" Style="{ThemeResource AccentButtonStyle}" Click="Images_Click" Content="+  New device"/>
+  </Grid>
+  <ScrollViewer Grid.Row="3" x:Name="Scroll">
+   <StackPanel x:Name="Rows" Spacing="6" Padding="0,0,12,6"/>
+  </ScrollViewer>
+  <StackPanel Grid.Row="4" Spacing="8">
+   <ProgressBar x:Name="Progress" Visibility="Collapsed" IsIndeterminate="True"/>
+   <Grid ColumnSpacing="12">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <TextBlock x:Name="Status" TextWrapping="Wrap" VerticalAlignment="Center" MaxLines="3" IsTextSelectionEnabled="True"/>
+    <Button x:Name="Cancel" Grid.Column="1" Visibility="Collapsed" Click="Cancel_Click" Content="Cancel"/>
+   </Grid>
+   <TextBlock x:Name="SdkPath" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{ThemeResource CaptionTextBlockStyle}" TextTrimming="CharacterEllipsis"/>
+  </StackPanel>
+ </Grid>
+</Window>
