@@ -25,6 +25,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Root.SizeChanged += (_, e) => AdaptLayout(e.NewSize.Width, e.NewSize.Height);
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(WindowCaption);
         if (Microsoft.UI.Windowing.AppWindowTitleBar.IsCustomizationSupported())
@@ -48,6 +49,54 @@ public sealed partial class MainWindow : Window
         ToolTipService.SetToolTip(Engine, sdk.Emulator);
         Root.Loaded += async (_, _) => await LoadDevices();
         Closed += (_, _) => operation?.Cancel();
+    }
+
+    private void AdaptLayout(double width, double height)
+    {
+        bool compact = width < 820;
+        bool narrow = width < 600;
+        bool shortWindow = height < 680;
+        var inset = compact ? 12 : 26;
+        Body.Padding = new Thickness(inset,4,inset,shortWindow ? 4 : 16);
+        Body.RowSpacing = shortWindow ? 4 : compact ? 8 : 12;
+        WindowCaption.Padding = new Thickness(inset,shortWindow ? 2 : 10,8,shortWindow ? 2 : 8);
+        AppTitle.FontSize = narrow ? 20 : 28;
+        Status.MaxLines = compact || shortWindow ? 1 : 3;
+        Status.TextTrimming = TextTrimming.CharacterEllipsis;
+        Grid.SetRow(ImageFilters,compact ? 1 : 0);
+        ImageFilters.HorizontalAlignment = compact ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        ImageFilters.Margin = new Thickness(0,compact ? 6 : 0,0,0);
+        Grid.SetRow(BulkButtons,compact ? 1 : 0);
+        Grid.SetColumn(BulkButtons,compact ? 0 : 2);
+        Grid.SetColumnSpan(BulkButtons,compact ? 3 : 1);
+        BulkButtons.Margin = new Thickness(0,compact ? 6 : 0,0,0);
+        Search.PlaceholderText = compact ? "Search images, devices or versions" : "Search architecture, name, API or version";
+        foreach (var action in new FrameworkElement[] { DeviceActions, LocalOnly, ImportImage })
+        {
+            var stack = action == ImportImage ? width < 470 : width < 680;
+            Grid.SetRow(action,stack ? 1 : 0);
+            action.HorizontalAlignment = stack ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        }
+        ImageHeader.Margin = new Thickness(52,0,width < 820 ? 38 : 223,6);
+        ApiHeading.Text = narrow ? "API" : "API level";
+        ReleaseHeading.Text = compact ? "Android" : "Android version";
+    }
+
+    private static void PlaceActions(Grid grid, FrameworkElement actions, bool compact, int column, int row)
+    {
+        Grid.SetRow(actions,compact ? row : 0);
+        Grid.SetColumn(actions,compact ? 0 : column);
+        Grid.SetColumnSpan(actions,compact ? column : 1);
+        Grid.SetRowSpan(actions,compact ? 1 : row);
+        actions.Margin = new Thickness(0,compact ? 4 : 0,0,0);
+    }
+
+    private void ImageRow_Resized(object sender, SizeChangedEventArgs args)
+    {
+        var grid = (Grid)sender;
+        bool compact = Root.ActualWidth < 820;
+        grid.ColumnDefinitions[4].Width = new GridLength(compact ? 0 : 184);
+        PlaceActions(grid,(FrameworkElement)grid.FindName("RowActions"),compact,4,2);
     }
 
     private async Task Busy(string message, Func<CancellationToken,Task> action, bool cancellable = false)
@@ -220,6 +269,9 @@ public sealed partial class MainWindow : Window
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(more,"Manage " + title);
             controls.Children.Add(more);
         }
+        grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        grid.SizeChanged += (_, e) => PlaceActions(grid,controls,e.NewSize.Width < 540,2,1);
         Grid.SetColumn(controls, 2);
         grid.Children.Add(controls);
         (InstalledEngines.IsChecked == true ? EngineRows : Rows).Children.Add(new Border { Child = grid, Padding = new Thickness(16,14,16,14),
