@@ -5,6 +5,14 @@ using Windows.Graphics;
 
 namespace Launcher;
 
+internal sealed record ImageRow(object Item, ImageFields Fields, bool Installed, string Abi,
+    int Category, string SearchText, string Description)
+{
+    public string Details => (Installed ? "Installed   |   " : "") + Abi + "   |   " + Description;
+    public string ActionText => Installed ? "Create device" : "Download";
+    public Visibility MenuVisibility => Installed ? Visibility.Visible : Visibility.Collapsed;
+}
+
 public sealed partial class MainWindow : Window
 {
     private readonly AndroidSdk sdk = new();
@@ -30,7 +38,7 @@ public sealed partial class MainWindow : Window
         using var source = new CancellationTokenSource();
         operation = source;
         Toolbar.IsHitTestVisible = Search.IsEnabled = Builds.IsEnabled = InstalledEngines.IsEnabled = Architecture.IsEnabled = ImportImage.IsEnabled = SdkSettings.IsEnabled = ImportEngine.IsEnabled = ResetEngine.IsEnabled = LocalOnly.IsEnabled = DeviceActions.IsHitTestVisible = Refresh.IsEnabled = Devices.IsEnabled = Images.IsEnabled = Filter.IsEnabled = NewDevice.IsEnabled = false;
-        Rows.IsHitTestVisible = false;
+        Rows.IsHitTestVisible = ImageList.IsHitTestVisible = false;
         Progress.Visibility = Visibility.Visible;
         Cancel.Visibility = cancellable ? Visibility.Visible : Visibility.Collapsed;
         Status.Text = message;
@@ -44,7 +52,7 @@ public sealed partial class MainWindow : Window
         finally
         {
             Toolbar.IsHitTestVisible = Search.IsEnabled = Builds.IsEnabled = InstalledEngines.IsEnabled = Architecture.IsEnabled = ImportImage.IsEnabled = SdkSettings.IsEnabled = ImportEngine.IsEnabled = ResetEngine.IsEnabled = LocalOnly.IsEnabled = DeviceActions.IsHitTestVisible = Refresh.IsEnabled = Devices.IsEnabled = Images.IsEnabled = Filter.IsEnabled = NewDevice.IsEnabled = true;
-            Rows.IsHitTestVisible = true;
+            Rows.IsHitTestVisible = ImageList.IsHitTestVisible = true;
             Progress.Visibility = Cancel.Visibility = Visibility.Collapsed;
             operation = null;
         }
@@ -57,7 +65,9 @@ public sealed partial class MainWindow : Window
             Search.Text = "";
         previousPage = (images,installed);
         showImages = images;
-        ImageHeader.Visibility = images ? Visibility.Visible : Visibility.Collapsed;
+        Scroll.Visibility = images ? Visibility.Collapsed : Visibility.Visible;
+        EmptyImages.Visibility = Visibility.Collapsed;
+        ImageList.Visibility = ImageHeader.Visibility = images ? Visibility.Visible : Visibility.Collapsed;
         InstalledEngines.IsChecked = installed;
         InstalledOnly.Visibility = images ? Visibility.Visible : Visibility.Collapsed;
         EnginePath.Text = sdk.EngineInfo;
@@ -93,48 +103,74 @@ public sealed partial class MainWindow : Window
     private Task LoadImages(bool refresh) => Busy("Reading Android SDK catalog…", async token =>
     {
         Switch(true);
-        RenderImages();
-        if (refresh || listing.Length == 0) listing = await sdk.List(token);
-        if (!listing.Contains("system-images")) throw new IOException("No remote images returned. Check your network and SDK tools.");
-        RenderImages();
-        Status.Text = "Images are sorted by API level. Use Installed only to see local images.";
+        if (refresh)
+        {
+            var current = await sdk.List(token);
+            if (!current.Contains("system-images")) throw new IOException("No remote images returned. Check your network and SDK tools.");
+            listing = current;
+        }
+        await RenderImages();
+        Status.Text = "Images are sorted by API level. Refresh checks SDK Manager for additional packages.";
     }, true);
 
-    private void RenderImages()
+    private ImageRow[] catalog = [];
+
+    private async Task RenderImages()
     {
-        ClearChoices();
-        var selectedAbi = (Architecture.SelectedItem as ComboBoxItem)?.Tag as string;
-        var items = sdk.Catalog(listing + "\n" + bundledImages)
-            .Where(i => selectedAbi == null || i.Abi == selectedAbi)
-            .Where(i => Filter.SelectedIndex <= 0 || i.Category == Filter.SelectedIndex)
-            .Where(i => InstalledOnly.IsChecked != true || i.Installed)
-            .Where(i => Match($"{i.Label} {i.Tag} {LibrarySearch.Aliases(i.Abi)}")).ToList();
-        var legacy = AndroidSdk.Samples.Where(i => Filter.SelectedIndex is 0 or 2 or 4)
-            .Where(i => selectedAbi == null || i.Abi == selectedAbi)
-            .Where(i => Match($"Classic ADT {i.Label} {LibrarySearch.Aliases(i.Abi,i.Cpu)} {i.Cpu}"))
-            .Where(i => InstalledOnly.IsChecked != true || SampleInstalled(i)).OrderByDescending(i => i.Api).ToList();
-        Heading.Text = $"System images ({items.Count + legacy.Count})";
-        var rows = items.Select(i => (Fields:i.Fields, Installed:i.Installed, Item:(object)i))
-            .Concat(legacy.Select(i => (Fields:i.Fields, Installed:SampleInstalled(i), Item:(object)i)))
+        var source = listing + "\n" + bundledImages;
+        catalog = await Task.Run(() => sdk.Catalog(source)
+            .Select(i => new ImageRow(i,i.Fields,i.Installed,i.Abi,i.Category,
+                $"{i.Label} {i.Tag} {LibrarySearch.Aliases(i.Abi)}",i.Description))
+            .Concat(AndroidSdk.Samples.Select(i => new ImageRow(i,i.Fields,SampleInstalled(i),i.Abi,4,
+                $"{i.Label} {LibrarySearch.Aliases(i.Abi,i.Cpu)} {i.Cpu}","Software CPU")))
             .OrderByDescending(r => r.Fields.Level).ThenByDescending(r => r.Fields.Extension)
-            .ThenByDescending(r => r.Fields.Release).ThenBy(r => r.Fields.Arch).ThenBy(r => r.Fields.Flavor);
-        foreach (var row in rows)
-        {
-            if (row.Item is AndroidSdk.Legacy sample)
-            {
-                SampleCard(sample,row.Installed);
-                continue;
-            }
-            var item = (SystemImage)row.Item;
-            Card(item.Installed ? "\uE73E" : "\uE896", item.Label,
-                (item.Installed ? "Installed   |   " : "") + item.Abi + "   |   " + item.Description,
-                item.Installed ? "Create device" : "Download",
-                () => item.Installed ? CreateDevice(item) : Download(item), ImageMenu(item),item,row.Fields);
-        }
-        if (Rows.Children.Count == 0) Rows.Children.Add(new TextBlock { Text="No matching images. Try a different filter." });
+            .ThenByDescending(r => r.Fields.Release).ThenBy(r => r.Fields.Arch).ThenBy(r => r.Fields.Flavor)
+            .ToArray());
+        if (showImages) FilterImages();
     }
 
-    private void Card(string glyph, string title, string details, string label, Func<Task> action, MenuFlyout? menu = null,object? selection = null, ImageFields? fields = null)
+    private void FilterImages()
+    {
+        var abi = (Architecture.SelectedItem as ComboBoxItem)?.Tag as string;
+        var category = Filter.SelectedIndex;
+        var installed = InstalledOnly.IsChecked == true;
+        var query = Search.Text.Trim();
+        var rows = catalog.Where(r => (abi == null || abi == r.Abi)
+            && (category <= 0 || category == r.Category || (category == 2 && r.Category == 4))
+            && (!installed || r.Installed)
+            && (query.Length == 0 || LibrarySearch.Matches(query,r.SearchText))).ToArray();
+        Heading.Text = $"System images ({rows.Length})";
+        ImageList.SelectedItems.Clear();
+        ImageList.ItemsSource = rows;
+        EmptyImages.Visibility = rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (rows.Length > 0) ImageList.ScrollIntoView(rows[0]);
+        UpdateCount();
+    }
+
+    private async void ImageAction_Click(object sender, RoutedEventArgs args)
+    {
+        if (operation != null || sender is not Button { DataContext: ImageRow row }) return;
+        try
+        {
+            if (row.Item is SystemImage image)
+                await (row.Installed ? CreateDevice(image) : Download(image));
+            else await SampleAction((AndroidSdk.Legacy)row.Item,row.Installed);
+        }
+        catch (Exception ex) { Status.Text = ex.Message; }
+    }
+
+    private void ImageMenu_Click(object sender, RoutedEventArgs args)
+    {
+        if (operation != null || sender is not Button { DataContext: ImageRow { Installed:true } row } button) return;
+        try
+        {
+            var menu = row.Item is SystemImage image ? ImageMenu(image) : ClassicMenu((AndroidSdk.Legacy)row.Item);
+            menu?.ShowAt(button);
+        }
+        catch (Exception ex) { Status.Text = ex.Message; }
+    }
+
+    private void Card(string glyph, string title, string details, string label, Func<Task> action, MenuFlyout? menu = null,object? selection = null)
     {
         var grid = new Grid { ColumnSpacing = 16 };
         grid.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
@@ -150,21 +186,7 @@ public sealed partial class MainWindow : Window
         }
         else grid.Children.Add(new FontIcon { Glyph = glyph, FontSize = 20, Width = 28 });
         var text = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
-        if (fields != null)
-        {
-            var columns = new Grid { ColumnSpacing = 12 };
-            string[] values = [fields.Api, fields.Release, fields.Arch, fields.Flavor];
-            for (int i = 0; i < values.Length; i++)
-            {
-                columns.ColumnDefinitions.Add(new() { Width = new GridLength(i == 3 ? 1.6 : 1, GridUnitType.Star) });
-                var cell = new TextBlock { Text = values[i], TextWrapping = TextWrapping.Wrap,
-                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
-                Grid.SetColumn(cell,i);
-                columns.Children.Add(cell);
-            }
-            text.Children.Add(columns);
-        }
-        else text.Children.Add(new TextBlock { Text = title, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+        text.Children.Add(new TextBlock { Text = title, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             TextTrimming = TextTrimming.CharacterEllipsis });
         text.Children.Add(new TextBlock { Text = details, TextWrapping = TextWrapping.Wrap,
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
@@ -174,11 +196,6 @@ public sealed partial class MainWindow : Window
         var button = new Button { Content = label, MinWidth = 116 };
         button.Click += async (_, _) => { if (operation == null) await action(); };
         var controls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        if (fields != null)
-        {
-            controls.Width = 184;
-            button.Width = 128;
-        }
         controls.Children.Add(button);
         if (menu != null)
         {
@@ -206,7 +223,7 @@ public sealed partial class MainWindow : Window
         await Busy($"Downloading {image.Name}…", async token => {
             var progress = new Progress<string>(line => { if (!token.IsCancellationRequested && operation != null) Status.Text = line; });
             await sdk.Install(image, progress, token);
-            RenderImages();
+            await RenderImages();
             Scroll.ChangeView(null, 0, null);
             Status.Text = $"Installed {image.Name} for API {image.Api}.";
         }, true);
@@ -281,12 +298,12 @@ public sealed partial class MainWindow : Window
     private void Search_Changed(object sender, TextChangedEventArgs args)
     {
         if (changingView || Rows == null) return;
-        if (showImages) RenderImages();
+        if (showImages) FilterImages();
         else if (InstalledEngines.IsChecked == true) RenderEngines();
         else RenderDevices();
         Scroll.ChangeView(null,0,null);
     }
-    private void InstalledOnly_Click(object sender,RoutedEventArgs args) => RenderImages();
+    private void InstalledOnly_Click(object sender,RoutedEventArgs args) => FilterImages();
     private void LocalOnly_Click(object sender, RoutedEventArgs args) => RenderEngines();
     private async void Devices_Click(object sender, RoutedEventArgs args) => await LoadDevices();
     private async void Images_Click(object sender, RoutedEventArgs args) => await LoadImages(false);
@@ -294,6 +311,6 @@ public sealed partial class MainWindow : Window
     private void Cancel_Click(object sender, RoutedEventArgs args) => operation?.Cancel();
     private void Filter_Changed(object sender, SelectionChangedEventArgs args)
     {
-        if (showImages) { RenderImages(); Scroll.ChangeView(null, 0, null); }
+        if (showImages) FilterImages();
     }
 }

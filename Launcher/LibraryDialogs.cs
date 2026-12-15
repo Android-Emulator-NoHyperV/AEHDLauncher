@@ -85,19 +85,19 @@ public sealed partial class MainWindow
     private async void ImportImage_Click(object sender,RoutedEventArgs args) => await LegacyForm(null);
     private bool SampleInstalled(AndroidSdk.Legacy item) => File.Exists(Path.Combine(sdk.SampleFolder(item),"system.img"));
 
-    private void SampleCard(AndroidSdk.Legacy item,bool installed)
+    private Task DownloadSample(AndroidSdk.Legacy item, CancellationToken token) =>
+        AndroidSdk.Extract("https://dl.google.com/android/" +
+            (item.Zip.StartsWith("archives/") ? item.Zip : "repository/" + item.Zip),item.Hash,
+            sdk.SampleRoot(item),DownloadProgress(token),token);
+
+    private async Task SampleAction(AndroidSdk.Legacy item,bool installed)
     {
-            Card(installed ? "\uE73E" : "\uE896",item.Label,(installed ? "Installed   ·   " : "") + $"{item.Abi} · Software CPU",
-                installed ? "Create device" : "Download", async () => {
-                    if (installed) { await LegacyForm(item); return; }
-                    if (!await Ask(item.Label,"Download the historical Android SDK package and extract it into legacy-images?", "Download")) return;
-                    await Busy("Downloading image...",async ct => {
-                        await AndroidSdk.Extract("https://dl.google.com/android/" +
-                            (item.Zip.StartsWith("archives/") ? item.Zip : "repository/" + item.Zip),item.Hash,
-                            sdk.SampleRoot(item),DownloadProgress(ct),ct);
-                    },true);
-                    if (File.Exists(Path.Combine(sdk.SampleFolder(item),"system.img"))) RenderImages();
-                }, installed ? ClassicMenu(item) : null,installed ? item : null,item.Fields);
+        if (installed) { await LegacyForm(item); return; }
+        if (!await Ask(item.Label,"Download the historical Android SDK package and extract it into legacy-images?", "Download")) return;
+        await Busy("Downloading image...",async ct => {
+            await DownloadSample(item,ct);
+            await RenderImages();
+        },true);
     }
 
     private async Task LegacyForm(AndroidSdk.Legacy? sample)

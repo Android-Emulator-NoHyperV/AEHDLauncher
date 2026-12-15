@@ -95,6 +95,32 @@
     <TextBlock Grid.Column="2" Text="Arch" FontWeight="SemiBold"/>
     <TextBlock Grid.Column="3" Text="Build type" FontWeight="SemiBold"/>
    </Grid>
+   <ListView x:Name="ImageList" Grid.Row="1" Visibility="Collapsed" SelectionMode="Multiple"
+             SelectionChanged="Builds_Changed" HorizontalContentAlignment="Stretch">
+    <ListView.ItemTemplate>
+     <DataTemplate x:DataType="local:ImageRow">
+      <Grid Padding="8,9,12,9" ColumnSpacing="12" RowSpacing="3" AutomationProperties.Name="{x:Bind Fields.Label}">
+       <Grid.ColumnDefinitions>
+        <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="1.6*"/>
+        <ColumnDefinition Width="184"/>
+       </Grid.ColumnDefinitions>
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+       <TextBlock Text="{x:Bind Fields.Api}" FontWeight="SemiBold"/>
+       <TextBlock Grid.Column="1" Text="{x:Bind Fields.Release}" FontWeight="SemiBold"/>
+       <TextBlock Grid.Column="2" Text="{x:Bind Fields.Arch}" FontWeight="SemiBold"/>
+       <TextBlock Grid.Column="3" Text="{x:Bind Fields.Flavor}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+       <TextBlock Grid.Row="1" Grid.ColumnSpan="4" Text="{x:Bind Details}" Style="{ThemeResource CaptionTextBlockStyle}"/>
+       <StackPanel Grid.Column="4" Grid.RowSpan="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+        <Button Content="{x:Bind ActionText}" Width="128" Click="ImageAction_Click"/>
+        <Button Visibility="{x:Bind MenuVisibility}" Click="ImageMenu_Click" AutomationProperties.Name="Manage image">
+         <FontIcon Glyph="&#xE712;" FontSize="16"/>
+        </Button>
+       </StackPanel>
+      </Grid>
+     </DataTemplate>
+    </ListView.ItemTemplate>
+   </ListView>
+   <TextBlock x:Name="EmptyImages" Grid.Row="1" Visibility="Collapsed" Text="No matching images. Try a different filter."/>
    <ScrollViewer Grid.Row="1" x:Name="Scroll">
    <StackPanel x:Name="Rows" Spacing="6" Padding="0,0,12,6"/>
    </ScrollViewer>

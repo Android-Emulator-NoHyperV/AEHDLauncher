@@ -10,6 +10,7 @@ public sealed partial class MainWindow
 
     private void ClearChoices()
     {
+        ImageList.SelectedItems.Clear();
         choices.Clear();
         Rows.Children.Clear();
         EngineRows.Children.Clear();
@@ -17,13 +18,13 @@ public sealed partial class MainWindow
         UpdateCount();
     }
 
-    private object[] Selection() => choices.Where(pair => pair.Key.IsChecked == true)
+    private object[] Selection() => showImages ? ImageList.SelectedItems.Cast<ImageRow>().Select(r => r.Item).ToArray() : choices.Where(pair => pair.Key.IsChecked == true)
         .Select(pair => pair.Value).Concat(Builds.SelectedItems.Cast<object>()).ToArray();
 
     private void UpdateCount()
     {
-        if (Bulk == null || Builds == null) return;
-        var count = Selection().Length;
+        if (Bulk == null || Builds == null || ImageList == null) return;
+        var count = showImages ? ImageList.SelectedItems.Count : Selection().Length;
         Bulk.Content = $"Actions ({count})";
         Bulk.IsEnabled = count > 0;
     }
@@ -32,6 +33,12 @@ public sealed partial class MainWindow
 
     private void SelectAll_Click(object sender,RoutedEventArgs args)
     {
+        if (showImages)
+        {
+            if (ImageList.SelectedItems.Count == ImageList.Items.Count) ImageList.SelectedItems.Clear();
+            else ImageList.SelectAll();
+            return;
+        }
         var engines = InstalledEngines.IsChecked == true;
         var check = choices.Keys.Any(c => c.IsChecked != true) ||
             (engines && Builds.SelectedItems.Count < Builds.Items.Count);
@@ -53,7 +60,13 @@ public sealed partial class MainWindow
             Option(menu,$"Download versions ({downloads.Length})...",() => Batch(downloads,"Download"));
             selected = selected.OfType<AndroidSdk.EngineEntry>().ToArray();
         }
-        if (selected.Length > 0 && selected.All(x => x is SystemImage)) Add("Install or update...","Install");
+        if (showImages)
+        {
+            var install = ImageList.SelectedItems.Cast<ImageRow>().Where(r => r.Item is SystemImage || !r.Installed)
+                .Select(r => r.Item).ToArray();
+            if (install.Length > 0) Option(menu,"Install or update...",() => Batch(install,"Install"));
+            if (ImageList.SelectedItems.Cast<ImageRow>().Any(r => !r.Installed)) selected = [];
+        }
         if (selected.Length > 0 && selected.All(x => x is string))
         {
             Add("Start devices...","Start");
@@ -136,7 +149,7 @@ public sealed partial class MainWindow
                 catch (Exception ex) { failures.Add(label + "\n" + ex.Message); }
             }
         },true);
-        if (showImages) RenderImages();
+        if (showImages) await RenderImages();
         else if (InstalledEngines.IsChecked == true) RenderEngines();
         else await LoadDevices();
         UpdateCount();
@@ -162,6 +175,11 @@ public sealed partial class MainWindow
                 await sdk.DownloadEngine((EmulatorBuild)item,destination,DownloadProgress(token),token);
                 break;
             case "Install":
+                if (item is AndroidSdk.Legacy sample)
+                {
+                    await DownloadSample(sample,token);
+                    break;
+                }
                 var package = (SystemImage)item;
                 if (sdk.Consumers(sdk.ImageDirectory(package)).Any(sdk.IsLocked)) throw new IOException("Stop linked devices first.");
                 await sdk.Install(package,DownloadProgress(token),token);

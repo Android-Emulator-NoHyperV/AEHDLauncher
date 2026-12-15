@@ -62,7 +62,7 @@ public sealed partial class MainWindow
             await Busy("Checking package...",async ct => {
                 await sdk.Install(image,DownloadProgress(ct),ct);
                 Status.Text = "SDK Manager finished updating " + image.Package;
-                RenderImages();
+                await RenderImages();
             },true);
         });
         Option(menu,"Uninstall image...",async () => {
@@ -70,7 +70,7 @@ public sealed partial class MainWindow
             if (!await Ask("Uninstall SDK image?", $"{path}\n\nThis removes the package from your shared Android SDK. Devices outside this launcher may depend on it.","Uninstall")) return;
             await Busy("Removing SDK image...",async ct => {
                 await sdk.Uninstall(image,ct);
-                RenderImages();
+                await RenderImages();
                 Status.Text = "Uninstalled " + image.Package;
             });
         });
@@ -89,7 +89,7 @@ public sealed partial class MainWindow
             {
                 sdk.RequireUnused(path);
                 AndroidSdk.Recycle(sdk.SampleRoot(item));
-                RenderImages();
+                await RenderImages();
             }
         });
         return menu;
