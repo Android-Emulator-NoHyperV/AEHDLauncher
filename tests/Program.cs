@@ -6,9 +6,16 @@ static void Require(bool condition, string message)
 }
 
 var builds = EmulatorArchive.Bundled().ToArray();
-Require(builds.Length >= 235 && builds.DistinctBy(b => b.Url).Count() == builds.Length, "Incomplete or duplicate catalog");
+Require(builds.Length >= 302 && builds.DistinctBy(b => b.Url).Count() == builds.Length, "Incomplete or duplicate catalog");
 Require(builds.All(b => Convert.FromHexString(b.Sha256).Length == 32), "Missing SHA-256");
+Require(Enumerable.Range(1,14).All(api => AndroidSdk.Samples.Any(s => s.Api == api)), "Missing early Android API");
+Require(AndroidSdk.Samples.All(s => Convert.FromHexString(s.Hash).Length == 32), "Missing image digest");
+Require(LibrarySearch.Matches("api2 arm", "API 2 ARMv5") && !LibrarySearch.Matches("API 2","API 25 Android 2"), "API filter");
+Require(builds.Any(b => b.Tools && b.Version == "18"), "Missing classic SDK tools");
 var sdk = new AndroidSdk();
+var ids = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory,"SystemImages.txt"));
+var snapshot = sdk.Catalog(string.Join("\n",ids)).Select(i => i.Package).ToHashSet();
+Require(ids.Length >= 231 && ids.All(snapshot.Contains), "Dropped system images");
 Require(sdk.Home.Equals(AppContext.BaseDirectory, StringComparison.OrdinalIgnoreCase), "Expected an isolated test directory");
 var sandbox = Directory.CreateDirectory(Path.Combine(sdk.Home, "test & " + Guid.NewGuid().ToString("N"))).FullName;
 var testNames = new List<string>();
@@ -17,6 +24,18 @@ try
     foreach (var file in new[] { "emulator.exe", "emulator-arm.exe", "emulator-mips.exe", "kernel-qemu", "system.img", "ramdisk.img", "userdata.img" })
         File.WriteAllText(Path.Combine(sandbox,file), "");
     Require(sdk.SelectEngine(sandbox), "Classic engine not recognized");
+    if (args.Contains("--check-api2"))
+    {
+        var api2 = AndroidSdk.Samples.Single(s => s.Api == 2);
+        var target = Path.Combine(sandbox,"api2");
+        await AndroidSdk.Extract("https://dl.google.com/android/repository/" + api2.Zip, api2.Hash,
+            target, new Progress<string>(), CancellationToken.None);
+        var name = "Test_" + Guid.NewGuid().ToString("N");
+        testNames.Add(name);
+        sdk.CreateLegacy(Path.Combine(target,api2.Images),name,sandbox,api2.Api,api2.Abi,api2.Cpu);
+        Require(sdk.Describe(name).Api == 2, "API 2 AVD creation failed");
+        Console.WriteLine("API 2 download, SHA-256, extraction and AVD creation passed.");
+    }
     foreach (var sample in AndroidSdk.Samples)
     {
         var name = "Test_" + Guid.NewGuid().ToString("N");

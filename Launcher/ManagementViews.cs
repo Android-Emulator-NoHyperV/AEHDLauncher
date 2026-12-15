@@ -102,7 +102,7 @@ public sealed partial class MainWindow
         ClearChoices();
         var entries = sdk.Engines().Where(e => Match($"{e.Version} {e.Arch} {LibrarySearch.Aliases(e.Arch)} {(e.Arch.Contains("classic") ? "ADT ARM MIPS" : "")} {e.Path}")).ToList();
         var available = (builds ?? []).Where(b => LocalOnly.IsChecked != true &&
-            Match($"{b.Label} {b.Details} {LibrarySearch.Aliases(b.Architecture)} {(b == AndroidSdk.ClassicTools ? "ADT ARM MIPS" : "")}")).ToList();
+            Match($"{b.Label} {b.Details} {LibrarySearch.Aliases(b.Architecture)} {(b == AndroidSdk.ClassicTools ? "ADT ARM MIPS" : b.Tools ? "ADT ARM" : "")}")).ToList();
         Heading.Text = $"Emulators - {entries.Count} installed - {available.Count} downloads";
         Builds.ItemsSource = available;
         foreach (var e in entries)

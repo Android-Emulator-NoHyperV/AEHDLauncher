@@ -234,3 +234,70 @@ Version,Channel,Architecture,Build,Download,SHA256
 33.1.2,Canary,x64,9607554,https://edgedl.me.gvt1.com/edgedl/android/repository/emulator-windows_x64-9607554.zip,1138e7e53d0dc203faf3a840d7221bd64493ecd6aea687467c4a68c6828e043c
 32.1.11,Stable,x64,9536276,https://edgedl.me.gvt1.com/edgedl/android/repository/emulator-windows_x64-9536276.zip,7720a38136399a93af4a3da57715d69f26d7b86c74d60ea016162e11f1fae439
 33.1.1,Canary,x64,9529220,https://edgedl.me.gvt1.com/edgedl/android/repository/emulator-windows_x64-9529220.zip,c1105d85046a3a5a43aa97bd88604fa8ca6e4d1b9b0bab71602a17ba085b607d
+37.4.3,Archive,x64,17110731,https://dl.google.com/android/repository/emulator-windows_x64-17110731.zip,d3a215866625701e269eec2c40fb5ad143eac17eaa0d836864b574b3888dd218
+37.1.6,Archive,x64,16680254,https://dl.google.com/android/repository/emulator_windows_x64-16680254.zip,aaaf6119a58620b70514c35773785ae794006be29e499ca04d3feea1d2e46f1d
+37.1.5,Archive,x64,16606167,https://dl.google.com/android/repository/emulator_windows_x64-16606167.zip,5e7015162a755d16de6fb068734ad2025d57011b3455b267e3a8a087244992d4
+37.1.4,Archive,x64,16551869,https://dl.google.com/android/repository/emulator_windows_x64-16551869.zip,61204476ef5d1990558ac757e5e601688c5b3b8b412500f0f2eb8d835e7a0bd3
+37.1.3,Archive,x64,16373346,https://dl.google.com/android/repository/emulator_windows_x64-16373346.zip,5d3542cb323b99fbd9cad6cdf68a9656601b159a603228a6c3f05e4071cd6160
+37.1.2,Archive,x64,16173978,https://dl.google.com/android/repository/emulator_windows_x64-16173978.zip,a9dd984e3978a0b8067586ed3326945737a40ba81d561fe62bbfe1b6cc5b49ef
+37.1.1,Archive,x64,16013376,https://dl.google.com/android/repository/emulator_windows_x64-16013376.zip,4cca466727c7498b1b623cad2dd9309741a262f1dee2d9aadcb739b3cc9da48c
+35.1.4,Archive,x64,11672324,https://dl.google.com/android/repository/emulator-windows_x64-11672324.zip,2e8dff998256084357a17f4c9bd90f9d0b9e879a262892ee5209b3d8ceb5c138
+32.1.10,Archive,x64,9475343,https://dl.google.com/android/repository/emulator-windows_x64-9475343.zip,33220f65742648d1b3884f6c3e41ffd4147c14ebb0a96f355e2518ce6bfa278d
+32.1.8,Archive,x64,9310560,https://dl.google.com/android/repository/emulator-windows_x64-9310560.zip,347e1c1312d651cf796cfb78d17cfa82bb2618d087858e88b1b30c633a3c82f0
+31.3.14,Archive,x64,9322596,https://dl.google.com/android/repository/emulator-windows_x64-9322596.zip,647f40e2692001f3b6d55e02d48d056b0eb89dd89e76a5adb896400039016638
+31.3.10,Archive,x64,8807927,https://dl.google.com/android/repository/emulator-windows_x64-8807927.zip,e9f1493a17e34101eb703d6c9d6ae7507d46691683fd70c84fcd96911393cf80
+31.3.9,Archive,x64,8700579,https://dl.google.com/android/repository/emulator-windows_x64-8700579.zip,fba977890a67fbc16c6a10933209f28178d9cd6e029a24d152f75ba12e028202
+31.3.8,Archive,x64,8598121,https://dl.google.com/android/repository/emulator-windows_x64-8598121.zip,f7ebcf97672da315d0eb8509aadee66348f38f645a1a1a2a5afcdadd7eb1ebd9
+31.2.10,Archive,x64,8420304,https://dl.google.com/android/repository/emulator-windows_x64-8420304.zip,bb20e82a555258006f6aa4cfcec0bb17b46fd704efcd07d421950940b0377dac
+30.9.0,Archive,x64,7634933,https://dl.google.com/android/repository/emulator-windows_x64-7634933.zip,210feab6dc566cc1a024c83d9c62994acadd69780282b6dc49df013e0ff841f1
+30.8.4,Archive,x64,7600983,https://dl.google.com/android/repository/emulator-windows_x64-7600983.zip,588ec0c3397aec721683ded7e8ec7b66c12a8e029280bc2c43547f2abc5df8d5
+30.6.3,Archive,x64,7266284,https://dl.google.com/android/repository/emulator-windows_x64-7266284.zip,26210e6a846fce3dd3642f68849597f5d4692d5e7e7884e170e5078bda39727c
+30.5.5,Archive,x64,7285888,https://dl.google.com/android/repository/emulator-windows_x64-7285888.zip,8e10ac541d61d026cc5897620830fa71296ef158da950fdca489d88bef666074
+30.0.5,Archive,x64,6306047,https://dl.google.com/android/repository/emulator-windows-6306047.zip,35baef7026ad942358ea35f7d6ef943f34e5250a54346b516684ed4b2999765b
+29.2.1,Archive,x64,5889189,https://dl.google.com/android/repository/emulator-windows-5889189.zip,bed59cabf0935b644a6b946407a0ce5cf5571584884ded8ed223f9400f38f289
+29.0.11,Archive,x64,5598178,https://dl.google.com/android/repository/emulator-windows-5598178.zip,87a5c48b5fd7107481d38ead19a66d9726a83262992e5f6c4bf7be0f456cfaf9
+28.0.25,Archive,x64,5395263,https://dl.google.com/android/repository/emulator-windows-5395263.zip,842b8efa903dc0f5816a7aedd57f8dcb32f233c794129c1c809a1ecfc40775cf
+27.3.10,Archive,x64,4969155,https://dl.google.com/android/repository/emulator-windows-4969155.zip,9ed2d9f33014d9332570c35c4f8eded8a730ba22a93ee5a11323be3a91340fba
+27.2.9,Archive,x64,4773671,https://dl.google.com/android/repository/emulator-windows-4773671.zip,fc8f54010e303e6b9d537638e748a6f226d378839414c770996a20de198f38ed
+26.1.4,Archive,x64,4266726,https://dl.google.com/android/repository/emulator-windows-4266726.zip,cf7f777cb1a06b178222a8a4468e21a25268d0c4f9f9163da7f08acfa63874e7
+26.0.0,Archive,x64,3833124,https://dl.google.com/android/repository/emulator-windows-3833124.zip,1710fc17f09bf77acf539d7d70d761408085a5c5a06766396e83b0ab0d0093b0
+25.3.2,Archive,x64,3798399,https://dl.google.com/android/repository/emulator-windows-3798399.zip,7d59fab833a9c08c2bafa87f3e1dd9247d39462c38a9afbd4a8008205e1ba614
+25.3.1,Archive,x64,3776547,https://dl.google.com/android/repository/emulator-windows-3776547.zip,ccabfef59162b9d539a66ade82dbd3cf4d1ac19b0b7e165d8aa2d89063b0a7dc
+25.2.4,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r25.2.4-windows.zip,744b128b298fe78ee2ccb64f0e40a21bbea86f9057f30b3040044607000a66ed
+25.2.3,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r25.2.3-windows.zip,23d5686ffe489e5a1af95253b153ce9d6f933e5dbabe14c494631234697a0e08
+25.2.2,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r25.2.2-windows.zip,2517910633d79310b5c244a4d81421a5a5e3d676060ae3fee7825cf1063cbfd7
+25.1.7,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r25.1.7-windows.zip,ab627e6a17add63f90709febb01955bd71c979b8e764fb53643d2a0c1ac588a1
+25.1.6,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r25.1.6-windows.zip,7935637f62bc67e063b44ab0ee2cbc3d6ec7bf8897a2f5d8b97f4b24b86a96ef
+25.1.3,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r25.1.3-windows.zip,7f03b420fe61139fa587cff1b4b384079700e4a17580be4c6de6e597d196b849
+25.1.1,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r25.1.1-windows.zip,54693a991ff669183b4e5b6276aff2f2ff104e1fabd08e43b45c1bc47a35b85e
+24.4.1,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r24.4.1-windows.zip,74fe511d80d28678f2250f89b63d0d8e5ba80428cb2345279fa019183fa0476f
+24.4,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r24.4-windows.zip,12cb4a05e518ec4b816645d8571af3637ba63241c47b15eea7feba5b6804da28
+24.3.4,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r24.3.4-windows.zip,159cce72202bb397acffe7580de0dcbd7583910787f0f1a6f5eb179e338d1306
+24.3.3,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r24.3.3-windows.zip,02555c2ead8dfd9d490fa65f42d10c436cde80e10995344e9a1cad7eb5a69eb0
+24.3.2,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r24.3.2-windows.zip,f5136d76f3ff6c96883802bb53efeee424cf353d9df599165e9526a29398e853
+24.3,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r24.3-windows.zip,30680ba411b4f3116f9729a7b46bd05061e31ccf18170beb348148095c36fa43
+24.2,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r24.2-windows.zip,e35c0f668e338ae52d6721bbad21dc1baa4b7b74afdb2ac70b7366bb78eb1ec4
+24.1.2,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r24.1.2-windows.zip,8a85a490a5a9b4c47d9de800c9bf47d724ef1966222c1245906bdf0c219841f5
+24.0.2,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r24.0.2-windows.zip,e1196be4aa53ddc7f83789cff80d1c204f362c4902f5626acd1bb7d3ee7091ab
+24.0.1,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r24.0.1-windows.zip,acbf58997b349c1050cc03815bc7c968b04e9cad7dc9bf13683927cd6c560d1d
+23.0.5,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r23.0.5-windows.zip,e0fa858f23046f49c616c1c874a06a2093f20f7b8a245519e6eb47dec896eecf
+23.0.4,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r23.0.4-windows.zip,1808ab23933d83b80597869df264166a3550f883943d5fe4943649a1efb6989c
+23.0.2,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r23.0.2-windows.zip,e4a69a53f8f2890fe7519feb2ed0860e70af1d909f3674f420eb156375d2244a
+23.0.1,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r23.0.1-windows.zip,d42a77831f3fc6d2936dea9369d3b33e8e82dc0bf4efd88b5275baf34e3504ec
+22.6.4,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r22.6.4-windows.zip,a41cfeeb6740cb50742be50da41ed340cfcb4a05affc4f99b4f25d5c1e3ffb9c
+22.6.3,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r22.6.3-windows.zip,88613633705d9e8a95256236fffd2ebc72f529ed9120bbaed638ab315b21ea0a
+22.6.2,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r22.6.2-windows.zip,0d40cb2336f3ab462472b722a7cb243f20c3d70875e499dd5dfa2d93d69e5cb7
+22.6.1,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r22.6.1-windows.zip,42dc42be257f4d59d4f4e40540e4d0ab70e0b0c794afa45c90a82cb6d9aa664b
+22.6,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r22.6-windows.zip,45af719d40ff5c12b05e565a0cedd1275fcf6184c1b14e7bb856916985962797
+22.3,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r22.3-windows.zip,355ae43cbcec41954ba5fcfeea818c802d80af22f242cd9a622add2c45153053
+22.2.1,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r22.2.1-windows.zip,636540a68eba7c186a608578dfc56e9f4ca14b199edaf84d0bb6b4e279d97781
+22.2,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r22.2-windows.zip,de706f4aebd14fec5a1e5bc2eafec29c2ded37fc0bd3743385308d4dba784ad9
+22.0.5,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r22.0.5-windows.zip,4d9a58fd3b80d49229c64e0c601a09f3996df59592f7fffec6a652d527dd9f5b
+22.0.4,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r22.0.4-windows.zip,807327bc029b1012ebebfff6eb88a7df113a093d89a9efc28f208a2543c1c33f
+22.0.1,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r22.0.1-windows.zip,39e08b2a7d990a7b76b0c7220961161661f615633b379c98c82d4b26c206501d
+22,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r22-windows.zip,2f3b8db46505826e096e5c51d3d0dc693793989da6661b4f3b543d6b55c87ced
+21.1,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r21.1-windows.zip,11dfda9e5b27ac0cdf6d55399593abacdae5cb8d8a59895e0aea1d8085870dd2
+21,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r21-windows.zip,b877c97dee2d13080c62959d650aed54768cfaaa758885d2eeabc47c06e09f4c
+20.0.3,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r20.0.3-windows.zip,4542ac34d3efa2218d24ad1fbf2c107f50c8bcdc953c375817dfa79655f743d9
+20,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r20-windows.zip,edeb0e856dbac639a47b1697d712a2eda2570cd4eb0a6c6790e136afd23cb447
+18,Classic SDK Tools,x86,,https://dl.google.com/android/repository/tools_r18-windows.zip,0fbd1af7c399b8f52f7a8a13de8eba221a03043e29cc164e0d2a7a18e4f0b90b

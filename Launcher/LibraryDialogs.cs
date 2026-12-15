@@ -92,7 +92,8 @@ public sealed partial class MainWindow
                     if (installed) { await LegacyForm(item); return; }
                     if (!await Ask(item.Label,"Download the historical Android SDK package and extract it into legacy-images?", "Download")) return;
                     await Busy("Downloading image...",async ct => {
-                        await AndroidSdk.Extract("https://dl.google.com/android/repository/" + item.Zip,item.Hash,
+                        await AndroidSdk.Extract("https://dl.google.com/android/" +
+                            (item.Zip.StartsWith("archives/") ? item.Zip : "repository/" + item.Zip),item.Hash,
                             sdk.SampleRoot(item),DownloadProgress(ct),ct);
                     },true);
                     if (File.Exists(Path.Combine(sdk.SampleFolder(item),"system.img"))) RenderImages();

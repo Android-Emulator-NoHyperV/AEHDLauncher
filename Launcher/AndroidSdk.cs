@@ -5,11 +5,11 @@ namespace Launcher;
 
 internal record SystemImage(string Api, string Tag, string Abi, bool Installed)
 {
-    public int Category => Tag switch { "google_apis_playstore" => 1, "default" => 2, _ => 3 };
-    public string Name => Category switch { 1 => "Google Play (GMS)", 2 => "Pure AOSP", _ => "Google APIs" };
+    public int Category => Tag switch { "google_apis_playstore" => 1, "default" => 2, "google_apis" => 3, "android-wear" => 5, "android-tv" => 6, "google-tv" => 7, _ => 8 };
+    public string Name => Category switch { 1 => "Google Play (GMS)", 2 => "Pure AOSP", 3 => "Google APIs", 5 => "Wear OS", 6 => "Android TV", 7 => "Google TV", _ => "Android Automotive" };
     public string Package => $"system-images;android-{Api};{Tag};{Abi}";
     public string Description => Category switch {
-        1 => "Play Store and Play services", 2 => "No Google services", _ => "Play services without Play Store"
+        1 => "Play Store and Play services", 2 => "No Google services", 3 => "Play services without Play Store", _ => "SDK system image for " + Name
     };
 }
 
@@ -22,7 +22,7 @@ internal sealed partial class AndroidSdk
     public string Home { get; }
     public string Tools => Path.Combine(Root, "cmdline-tools", "latest", "bin");
     private static readonly Regex PackagePattern = new(
-        @"^system-images[;/]android-(\d+(?:\.\d+)?(?:-ext\d+)?)[;/](google_apis_playstore|google_apis|default)[;/](x86_64|x86|armeabi-v7a|armeabi|arm64-v8a|mips)(?=\s|\||$)");
+        @"^system-images[;/]android-(\d+(?:\.\d+)?(?:-ext\d+)?)[;/](google_apis_playstore|google_apis|default|android-wear|android-tv|google-tv|android-automotive)[;/](x86_64|x86|armeabi-v7a|armeabi|arm64-v8a|mips)(?=\s|\||$)");
 
     public AndroidSdk()
     {
@@ -124,7 +124,7 @@ internal sealed partial class AndroidSdk
         return result;
     }
 
-    public Task<string> List(CancellationToken token) => Run(Path.Combine(Tools,"sdkmanager.bat"), "--list", token);
+    public Task<string> List(CancellationToken token) => Run(Path.Combine(Tools,"sdkmanager.bat"), "--list --include_obsolete", token);
 
     public async Task Install(SystemImage image, IProgress<string> progress, CancellationToken token)
     {

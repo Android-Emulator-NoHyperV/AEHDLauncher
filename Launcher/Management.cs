@@ -17,9 +17,17 @@ internal static class LibrarySearch
         _ => abi
     };
 
-    public static bool Matches(string query, string text) =>
-        query.Split(' ',StringSplitOptions.RemoveEmptyEntries).All(word =>
+    public static bool Matches(string query, string text)
+    {
+        var api = Regex.Match(query, @"\bapi[\s-]*(\d+)\b", RegexOptions.IgnoreCase);
+        if (api.Success)
+        {
+            if (!Regex.IsMatch(text, $@"\bAPI {api.Groups[1].Value}\b", RegexOptions.IgnoreCase)) return false;
+            query = query.Remove(api.Index, api.Length);
+        }
+        return query.Split(' ',StringSplitOptions.RemoveEmptyEntries).All(word =>
             text.Contains(word,StringComparison.OrdinalIgnoreCase));
+    }
 }
 
 internal sealed partial class AndroidSdk

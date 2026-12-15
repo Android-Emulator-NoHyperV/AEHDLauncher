@@ -86,9 +86,9 @@ internal sealed partial class AndroidSdk
 
     public async Task<string> DownloadEngine(EmulatorBuild build, string parent, IProgress<string> progress, CancellationToken token)
     {
-        if (!Regex.IsMatch(build.Build, @"^\d+$") || !Regex.IsMatch(build.Version, @"^\d+(\.\d+)+$"))
+        if ((!build.Tools && !Regex.IsMatch(build.Build, @"^\d+$")) || !Regex.IsMatch(build.Version, @"^\d+(\.\d+)*$"))
             throw new IOException("Invalid emulator version.");
-        var folder = build == ClassicTools ? build.Version : $"{build.Version}-{build.Build}-{build.Architecture}";
+        var folder = build.Tools ? build.Version : $"{build.Version}-{build.Build}-{build.Architecture}";
         var target = await Extract(build.Url, build.Sha256, Path.Combine(parent,folder), progress,token);
         File.WriteAllText(Path.Combine(Runtime,"downloads.txt"), parent);
         var engine = Directory.EnumerateFiles(target, "emulator.exe", SearchOption.AllDirectories)

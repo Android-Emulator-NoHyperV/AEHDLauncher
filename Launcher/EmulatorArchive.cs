@@ -6,7 +6,8 @@ internal record EmulatorBuild(string Version, string Channel, string Architectur
     string Url, string Sha256)
 {
     public string Label => $"{Version}   ·   {Channel}";
-    public string Details => $"Windows {(Architecture == "aarch64" ? "ARM64" : Architecture)}   ·   Build {Build}";
+    public bool Tools => Channel == "Classic SDK Tools";
+    public string Details => Tools ? "Windows SDK Tools " + Version + " (classic emulator)" : $"Windows {(Architecture == "aarch64" ? "ARM64" : Architecture)}   ·   Build {Build}";
 }
 
 internal static class EmulatorArchive
@@ -22,7 +23,9 @@ internal static class EmulatorArchive
         foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Emulators.csv")).Skip(1))
         {
             var row = line.Split(',');
-            if (row.Length == 6 && Link.Match(row[4]).Value == row[4] && row[4].Length > 0)
+            if (row.Length == 6 && row[4].Length > 0 &&
+                (Link.Match(row[4]).Value == row[4] ||
+                 Regex.IsMatch(row[4], @"^https://dl\.google\.com/android/repository/(tools_r[\d.]+-windows|emulator[-_]windows(?:_(x64|aarch64))?-\d+)\.zip$")))
                 yield return new(row[0],row[1],row[2],row[3],row[4],row[5]);
         }
     }

@@ -38,7 +38,9 @@
              SelectionChanged="Filter_Changed" AutomationProperties.Name="Image type">
     <ComboBoxItem Content="All images"/><ComboBoxItem Content="Google Play (GMS)"/>
     <ComboBoxItem Content="Pure AOSP"/><ComboBoxItem Content="Google APIs"/>
-    <ComboBoxItem Content="Classic ADT"/>
+    <ComboBoxItem Content="Classic ADT"/><ComboBoxItem Content="Wear OS"/>
+    <ComboBoxItem Content="Android TV"/><ComboBoxItem Content="Google TV"/>
+    <ComboBoxItem Content="Android Automotive"/>
    </ComboBox>
    </StackPanel>
   </Grid>

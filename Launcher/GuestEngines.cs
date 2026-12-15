@@ -8,6 +8,32 @@ internal sealed partial class AndroidSdk
 {
     public record Legacy(string Label, int Api, string Abi, string Cpu, string Zip, string Hash, string Images);
     public static readonly Legacy[] Samples = [
+        new("ARMv5 · Android 3.2",13,"armeabi","arm926","android-3.2_r01.zip",
+            "ff6b26ad34d7060a72ba504b0314cef8ba3138005561705adec5ad470a073d9b",@"android-3.2_r01-linux/images"),
+        new("ARMv5 · Android 3.1",12,"armeabi","arm926","android-3.1_r03.zip",
+            "7570c86a86488a146aa2141a65a24d81800959c1907ff4f1d2c13bbafab230c5",@"android-3.1_r03-linux/images"),
+        new("ARMv5 · Android 3.0",11,"armeabi","arm926","android-3.0_r02.zip",
+            "1cacae7b6e1b5a5d73c06f5d29d2ea92d16674df8fd5507681290e77d1647a1c",@"android-3.0_r02-linux/images"),
+        new("ARMv5 · Android 2.3.3",10,"armeabi","arm926","android-2.3.3_r02.zip",
+            "54bdb0f1ca06ba5747061ddeea20f431af72c448334fd4d3d7f84ea2ccd29fea",@"android-2.3.3_r02-linux/images"),
+        new("ARMv5 · Android 2.3.1",9,"armeabi","arm926","android-2.3.1_r02.zip",
+            "b2ab4896d0a4857e4f688f69eb08b0e1a8074709d4445a92a83ece7ec7cd198c",@"android-2.3.1_r02-linux/images"),
+        new("ARMv5 · Android 2.1",7,"armeabi","arm926","android-2.1_r03.zip",
+            "b9cc140a9b879586181b22cfc7d4aa18b979251e16e9b17771c5d0acb71ba940",@"android-2.1_r03-linux/images"),
+        new("ARMv5 · Android 2.0.1",6,"armeabi","arm926","android-2.0.1_r01-windows.zip",
+            "2d28bb0c8cdbddf9af51ecbc2d6026fb5c29e5e2d62e96205b47fe45ae23d9b1",@"android-2.0.1_r01-windows/images"),
+        new("ARMv5 · Android 2.0",5,"armeabi","arm926","android-2.0_r01-windows.zip",
+            "7fe0450a7abb6b9fa83b1292a814335fb703113e806d2ce94c84e48860e0361b",@"android-2.0_r01-windows/images"),
+        new("ARMv5 · Android 1.6",4,"armeabi","arm926","android-1.6_r03-windows.zip",
+            "e99731a97dfbc517437783f4d72dab5b401f7aba086d40ea477841aac411605c",@"android-1.6_r03-windows/images"),
+        new("ARMv5 · Android 1.5",3,"armeabi","arm926","android-1.5_r04-windows.zip",
+            "3b527bdb7ae20d34f648420e884299d1d9d690afb40db439876ae7c852972100",@"android-1.5_r04-windows/images"),
+        new("ARMv5 · Android 1.1",2,"armeabi","arm926","android-1.1_r1-windows.zip",
+            "b532b3e780f5254b360d9d0b07444ded2e595f6a5ce3fd6e8a551d9528104c48",@"android-1.1/images"),
+        new("ARMv5 · Android 1.0 r1",1,"armeabi","arm926","archives/android-sdk-windows-1.0_r1.zip",
+            "054c0fffbe3b223a9437a9c429727a3fe82ac3d78e66c41fe1bc31e8c11f54a2",@"android-sdk-windows-1.0_r1/tools/lib/images"),
+        new("ARMv5 · Android 1.0 r2",1,"armeabi","arm926","archives/android-sdk-windows-1.0_r2.zip",
+            "2a1a43866b7f83a1e37648f425109fa5c13ce1e7af96bf93a204565ccf53f476",@"android-sdk-windows-1.0_r2/tools/lib/images"),
         new("ARMv5 · Android 2.2",8,"armeabi","arm926","android-2.2_r03.zip",
             "7C9EA1BD7CB225504BD085D7C93AE27D52BD88D29B621D28108F82FEF68177C0",@"android-2.2_r03-linux\images"),
         new("ARMv7 · Android 4.0.2",14,"armeabi-v7a","cortex-a8","sys-img/android/sysimg_armv7a-14_r02.zip",
@@ -17,7 +43,7 @@ internal sealed partial class AndroidSdk
     ];
 
     public string SampleRoot(Legacy item) => Path.Combine(Home,"legacy-images",Path.GetFileNameWithoutExtension(item.Zip));
-    public string SampleFolder(Legacy item) => Path.Combine(SampleRoot(item),item.Images);
+    public string SampleFolder(Legacy item) => Path.GetFullPath(Path.Combine(SampleRoot(item),item.Images));
 
     public void CreateLegacy(string folder, string name, string parent, int api, string abi, string cpu)
     {

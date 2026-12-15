@@ -23,9 +23,17 @@ dotnet publish Launcher -c Release --no-self-contained -o .\app
 
 Open **Emulators** to manage installed versions and search the [Google archive](https://developer.android.com/studio/emulator_archive)
 by version, channel, architecture or build number. The [bundled Windows catalog](Launcher/Emulators.csv)
-contains 235 distinct ZIPs with SHA-256 checksums. Refresh retrieves current
+contains 302 distinct ZIPs with SHA-256 checksums. Refresh retrieves current
 entries. Classic [SDK Tools 25.2.5](https://dl.google.com/android/repository/tools_r25.2.5-windows.zip)
 appears in the same list. Select **Installed only** to hide downloads. Archive availability and AEHD compatibility vary.
+
+The System images list includes a bundled index of 231 SDK packages from Google's
+AOSP, Google APIs, Play Store, Wear, Android TV, Google TV and Automotive feeds.
+SDK Manager adds current and obsolete packages. The index is available offline,
+but installation requires network access and availability can change.
+Search for `API 2` to isolate Android 1.1. Classic downloads include Android 1.0
+r1 and r2 and every API through 14, plus the API 17 MIPS package. API 20 was
+absent from these feeds. Archive verification does not establish boot compatibility.
 
 Choose a download parent folder. The app checks SHA-256 before extracting to
 a new version-specific folder. Confirm activation separately. Windows ARM64
