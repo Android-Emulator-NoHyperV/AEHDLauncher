@@ -97,26 +97,19 @@ public sealed partial class MainWindow
 
     private async void Installed_Click(object sender,RoutedEventArgs args) => await LoadInstalled();
 
-    private Task LoadInstalled() => Busy("Checking installed emulators...",_ => {
-        Switch(false,installed:true);
-        RenderEngines();
-        Status.Text = "Switch between installed versions here. Open Downloads to install another version.";
-        return Task.CompletedTask;
-    });
-
     private void RenderEngines()
     {
         ClearChoices();
         var entries = sdk.Engines().Where(e => Match($"{e.Version} {e.Arch} {LibrarySearch.Aliases(e.Arch)} {(e.Arch.Contains("classic") ? "ADT ARM MIPS" : "")} {e.Path}")).ToList();
-        Heading.Text = $"Installed emulators ({entries.Count})";
-        if (!File.Exists(Path.Combine(sdk.Classic,"emulator-arm.exe")) && Match("Classic ADT SDK Tools 25.2.5 ARM MIPS x86"))
-            Card("\uE950","Classic SDK Tools 25.2.5","ARM, MIPS and x86","Download...",() => GetEngine(AndroidSdk.ClassicTools));
+        var available = (builds ?? []).Where(b => LocalOnly.IsChecked != true &&
+            Match($"{b.Label} {b.Details} {LibrarySearch.Aliases(b.Architecture)} {(b == AndroidSdk.ClassicTools ? "ADT ARM MIPS" : "")}")).ToList();
+        Heading.Text = $"Emulators - {entries.Count} installed - {available.Count} downloads";
+        Builds.ItemsSource = available;
         foreach (var e in entries)
         {
             var title = $"{e.Version}  ·  {e.Arch}" + (e.Active ? "  ·  Active" : "");
             var menu = FolderMenu(e.Path,title);
             StorageOptions(menu,e);
-            Option(menu,"Find other versions",() => LoadVersions(true));
             if (!e.BuiltIn && (!e.Active || e.Arch.Contains("classic")))
             {
                 if (!e.Downloaded)
@@ -136,6 +129,12 @@ public sealed partial class MainWindow
                 else await Details(title,e.Path);
             },menu,e);
         }
+        if (available.Count > 0 || entries.Count == 0)
+            EngineRows.Children.Add(new TextBlock {
+                Text = available.Count > 0 ? "Available downloads" : "No matching emulators.",
+                Margin = new Thickness(0,12,0,4)
+            });
+        UpdateCount();
     }
 
     private void RenderDevices()

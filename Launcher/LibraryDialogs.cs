@@ -23,7 +23,7 @@ public sealed partial class MainWindow
     {
         if (!await Ask("Use this emulator?", $"Only select a folder you trust. The launcher will run binaries from\n{path}", "Use folder")) return;
         sdk.SelectEngine(path);
-        await LoadDevices();
+        await (InstalledEngines.IsChecked == true ? LoadInstalled() : LoadDevices());
     }
 
     private async void ImportEngine_Click(object sender, RoutedEventArgs args)
@@ -57,6 +57,7 @@ public sealed partial class MainWindow
                 path = await sdk.DownloadEngine(build,parent.Text,DownloadProgress(ct),ct);
                 Status.Text = $"Verified and extracted to {path}";
             },true);
+            if (path != null && InstalledEngines.IsChecked == true) RenderEngines();
             if (path != null && build.Architecture != "aarch64") await ActivateEngine(path);
         }
         catch (Exception ex) { Status.Text = ex.Message; }

@@ -12,11 +12,13 @@ public sealed partial class MainWindow
     {
         choices.Clear();
         Rows.Children.Clear();
+        EngineRows.Children.Clear();
+        Builds.SelectedItems.Clear();
         UpdateCount();
     }
 
-    private object[] Selection() => Versions.IsChecked == true ? Builds.SelectedItems.Cast<object>().ToArray() :
-        choices.Where(pair => pair.Key.IsChecked == true).Select(pair => pair.Value).ToArray();
+    private object[] Selection() => choices.Where(pair => pair.Key.IsChecked == true)
+        .Select(pair => pair.Value).Concat(Builds.SelectedItems.Cast<object>()).ToArray();
 
     private void UpdateCount()
     {
@@ -30,16 +32,12 @@ public sealed partial class MainWindow
 
     private void SelectAll_Click(object sender,RoutedEventArgs args)
     {
-        if (Versions.IsChecked == true)
-        {
-            if (Builds.SelectedItems.Count == Builds.Items.Count) Builds.SelectedItems.Clear();
-            else Builds.SelectAll();
-        }
-        else
-        {
-            var check = choices.Keys.Any(c => c.IsChecked != true);
-            foreach (var box in choices.Keys) box.IsChecked = check;
-        }
+        var engines = InstalledEngines.IsChecked == true;
+        var check = choices.Keys.Any(c => c.IsChecked != true) ||
+            (engines && Builds.SelectedItems.Count < Builds.Items.Count);
+        foreach (var box in choices.Keys) box.IsChecked = check;
+        if (engines && check) Builds.SelectAll();
+        else Builds.SelectedItems.Clear();
         UpdateCount();
     }
 
@@ -49,15 +47,20 @@ public sealed partial class MainWindow
         if (selected.Length == 0 || operation != null) return;
         var menu = new MenuFlyout();
         void Add(string label,string op) => Option(menu,label,() => Batch(selected,op));
-        if (selected.All(x => x is EmulatorBuild)) Add("Download versions...","Download");
-        if (selected.All(x => x is SystemImage)) Add("Install or update...","Install");
-        if (selected.All(x => x is string))
+        var downloads = selected.OfType<EmulatorBuild>().ToArray();
+        if (downloads.Length > 0)
+        {
+            Option(menu,$"Download versions ({downloads.Length})...",() => Batch(downloads,"Download"));
+            selected = selected.OfType<AndroidSdk.EngineEntry>().ToArray();
+        }
+        if (selected.Length > 0 && selected.All(x => x is SystemImage)) Add("Install or update...","Install");
+        if (selected.Length > 0 && selected.All(x => x is string))
         {
             Add("Start devices...","Start");
             Add("Stop devices...","Stop");
             Add("Unregister only...","Unregister");
         }
-        if (selected.All(x => x is not EmulatorBuild && x is not SystemImage { Installed:false }))
+        if (selected.Length > 0 && selected.All(x => x is not EmulatorBuild && x is not SystemImage { Installed:false }))
         {
             Add("Back up...","Backup");
             Add("Move...","Move");
@@ -133,8 +136,7 @@ public sealed partial class MainWindow
                 catch (Exception ex) { failures.Add(label + "\n" + ex.Message); }
             }
         },true);
-        if (Versions.IsChecked == true) Builds.SelectedItems.Clear();
-        else if (showImages) RenderImages();
+        if (showImages) RenderImages();
         else if (InstalledEngines.IsChecked == true) RenderEngines();
         else await LoadDevices();
         UpdateCount();

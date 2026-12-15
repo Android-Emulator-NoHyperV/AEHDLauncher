@@ -10,7 +10,7 @@ public sealed partial class MainWindow : Window
     private readonly AndroidSdk sdk = new();
     private string listing = "";
     private bool showImages;
-    private (bool,bool,bool) previousPage;
+    private (bool,bool) previousPage;
     private CancellationTokenSource? operation;
 
     public MainWindow()
@@ -28,7 +28,7 @@ public sealed partial class MainWindow : Window
         if (operation != null) return;
         using var source = new CancellationTokenSource();
         operation = source;
-        Toolbar.IsHitTestVisible = Search.IsEnabled = Builds.IsEnabled = InstalledEngines.IsEnabled = Architecture.IsEnabled = ImportImage.IsEnabled = SdkSettings.IsEnabled = ImportEngine.IsEnabled = ResetEngine.IsEnabled = Versions.IsEnabled = DeviceActions.IsHitTestVisible = Refresh.IsEnabled = Devices.IsEnabled = Images.IsEnabled = Filter.IsEnabled = NewDevice.IsEnabled = false;
+        Toolbar.IsHitTestVisible = Search.IsEnabled = Builds.IsEnabled = InstalledEngines.IsEnabled = Architecture.IsEnabled = ImportImage.IsEnabled = SdkSettings.IsEnabled = ImportEngine.IsEnabled = ResetEngine.IsEnabled = LocalOnly.IsEnabled = DeviceActions.IsHitTestVisible = Refresh.IsEnabled = Devices.IsEnabled = Images.IsEnabled = Filter.IsEnabled = NewDevice.IsEnabled = false;
         Rows.IsHitTestVisible = false;
         Progress.Visibility = Visibility.Visible;
         Cancel.Visibility = cancellable ? Visibility.Visible : Visibility.Collapsed;
@@ -42,19 +42,19 @@ public sealed partial class MainWindow : Window
         }
         finally
         {
-            Toolbar.IsHitTestVisible = Search.IsEnabled = Builds.IsEnabled = InstalledEngines.IsEnabled = Architecture.IsEnabled = ImportImage.IsEnabled = SdkSettings.IsEnabled = ImportEngine.IsEnabled = ResetEngine.IsEnabled = Versions.IsEnabled = DeviceActions.IsHitTestVisible = Refresh.IsEnabled = Devices.IsEnabled = Images.IsEnabled = Filter.IsEnabled = NewDevice.IsEnabled = true;
+            Toolbar.IsHitTestVisible = Search.IsEnabled = Builds.IsEnabled = InstalledEngines.IsEnabled = Architecture.IsEnabled = ImportImage.IsEnabled = SdkSettings.IsEnabled = ImportEngine.IsEnabled = ResetEngine.IsEnabled = LocalOnly.IsEnabled = DeviceActions.IsHitTestVisible = Refresh.IsEnabled = Devices.IsEnabled = Images.IsEnabled = Filter.IsEnabled = NewDevice.IsEnabled = true;
             Rows.IsHitTestVisible = true;
             Progress.Visibility = Cancel.Visibility = Visibility.Collapsed;
             operation = null;
         }
     }
 
-    private void Switch(bool images, bool versions = false, bool installed = false)
+    private void Switch(bool images, bool installed = false)
     {
         changingView = true;
-        if (previousPage != (images,versions,installed))
+        if (previousPage != (images,installed))
             Search.Text = "";
-        previousPage = (images,versions,installed);
+        previousPage = (images,installed);
         showImages = images;
         InstalledEngines.IsChecked = installed;
         InstalledOnly.Visibility = images ? Visibility.Visible : Visibility.Collapsed;
@@ -62,11 +62,11 @@ public sealed partial class MainWindow : Window
         ToolTipService.SetToolTip(EnginePath, sdk.Emulator + "\n" + sdk.Classic);
         ToolTipService.SetToolTip(Engine, sdk.Emulator);
         Images.IsChecked = images;
-        Versions.IsChecked = versions;
-        Builds.Visibility = versions ? Visibility.Visible : Visibility.Collapsed;
-        Scroll.Visibility = versions ? Visibility.Collapsed : Visibility.Visible;
-        Devices.IsChecked = !images && !versions && !installed;
-        DeviceActions.Visibility = images || versions || installed ? Visibility.Collapsed : Visibility.Visible;
+        LocalOnly.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        Builds.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        Scroll.Visibility = installed ? Visibility.Collapsed : Visibility.Visible;
+        Devices.IsChecked = !images && !installed;
+        DeviceActions.Visibility = images || installed ? Visibility.Collapsed : Visibility.Visible;
         ImportImage.Visibility = ImageFilters.Visibility = images ? Visibility.Visible : Visibility.Collapsed;
         Scroll.ChangeView(null, 0, null);
         ClearChoices();
@@ -161,7 +161,7 @@ public sealed partial class MainWindow : Window
         }
         Grid.SetColumn(controls, 2);
         grid.Children.Add(controls);
-        Rows.Children.Add(new Border { Child = grid, Padding = new Thickness(16,14,16,14),
+        (InstalledEngines.IsChecked == true ? EngineRows : Rows).Children.Add(new Border { Child = grid, Padding = new Thickness(16,14,16,14),
             Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
             BorderBrush = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
             BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8) });
@@ -226,37 +226,25 @@ public sealed partial class MainWindow : Window
     }
 
     private EmulatorBuild[]? builds;
-    private Task LoadVersions(bool refresh) => Busy("Checking Google's emulator archive...", async token =>
+    private Task LoadInstalled(bool refresh = false) => Busy("Checking Google's emulator archive...", async token =>
     {
-        Switch(false, true);
+        Switch(false, installed:true);
         var bundled = EmulatorArchive.Bundled().Append(AndroidSdk.ClassicTools).ToArray();
-        var cached = builds != null;
         builds ??= bundled;
-        RenderVersions();
-        if (!cached || refresh)
+        RenderEngines();
+        if (refresh)
         {
             try {
                 builds = (await EmulatorArchive.Fetch(token)).Concat(bundled).DistinctBy(b => b.Url).ToArray();
-                RenderVersions();
+                RenderEngines();
             }
             catch (Exception ex) when (ex is IOException or HttpRequestException or TaskCanceledException) {
                 Status.Text = "Using the saved catalog. " + ex.Message;
                 return;
             }
         }
-        Status.Text = "Choose a folder to download and extract a verified emulator. AEHD support varies by build.";
+        Status.Text = "Select an installed emulator or download a build. Refresh checks Google for newer versions.";
     }, true);
-
-    private void RenderVersions()
-    {
-        if (builds == null) return;
-        var query = Search.Text.Trim();
-        var matches = builds.Where(b => LibrarySearch.Matches(query,$"{b.Label} {b.Details} {LibrarySearch.Aliases(b.Architecture)}")).ToList();
-        Heading.Text = $"Windows builds ({matches.Count})";
-        Builds.ItemsSource = matches;
-        UpdateCount();
-        if (matches.Count > 0) Builds.ScrollIntoView(matches[0]);
-    }
 
     private async void Build_Click(object sender, RoutedEventArgs args)
     {
@@ -266,17 +254,16 @@ public sealed partial class MainWindow : Window
     private void Search_Changed(object sender, TextChangedEventArgs args)
     {
         if (changingView || Rows == null) return;
-        if (Versions.IsChecked == true) RenderVersions();
-        else if (showImages) RenderImages();
+        if (showImages) RenderImages();
         else if (InstalledEngines.IsChecked == true) RenderEngines();
         else RenderDevices();
         Scroll.ChangeView(null,0,null);
     }
     private void InstalledOnly_Click(object sender,RoutedEventArgs args) => RenderImages();
-    private async void Versions_Click(object sender, RoutedEventArgs args) => await LoadVersions(false);
+    private void LocalOnly_Click(object sender, RoutedEventArgs args) => RenderEngines();
     private async void Devices_Click(object sender, RoutedEventArgs args) => await LoadDevices();
     private async void Images_Click(object sender, RoutedEventArgs args) => await LoadImages(false);
-    private async void Refresh_Click(object sender, RoutedEventArgs args) => await (InstalledEngines.IsChecked == true ? LoadInstalled() : Versions.IsChecked == true ? LoadVersions(true) : showImages ? LoadImages(true) : LoadDevices());
+    private async void Refresh_Click(object sender, RoutedEventArgs args) => await (InstalledEngines.IsChecked == true ? LoadInstalled(true) : showImages ? LoadImages(true) : LoadDevices());
     private void Cancel_Click(object sender, RoutedEventArgs args) => operation?.Cancel();
     private void Filter_Changed(object sender, SelectionChangedEventArgs args)
     {

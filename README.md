@@ -21,11 +21,11 @@ dotnet publish Launcher -c Release --no-self-contained -o .\app
 
 ## Emulators
 
-Open **Downloads** to search the [Google archive](https://developer.android.com/studio/emulator_archive)
+Open **Emulators** to manage installed versions and search the [Google archive](https://developer.android.com/studio/emulator_archive)
 by version, channel, architecture or build number. The [bundled Windows catalog](Launcher/Emulators.csv)
 contains 235 distinct ZIPs with SHA-256 checksums. Refresh retrieves current
 entries. Classic [SDK Tools 25.2.5](https://dl.google.com/android/repository/tools_r25.2.5-windows.zip)
-is listed separately. Archive availability and AEHD compatibility vary.
+appears in the same list. Select **Installed only** to hide downloads. Archive availability and AEHD compatibility vary.
 
 Choose a download parent folder. The app checks SHA-256 before extracting to
 a new version-specific folder. Confirm activation separately. Windows ARM64
